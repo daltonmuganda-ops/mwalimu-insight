@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Login | Mwalimu Insight</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #f4f6fb;
+            padding: 20px;
+        }
+
+        .login-card {
+            width: min(420px, 100%);
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.08);
+        }
+
+        h1 {
+            color: #5145e5;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            color: #252a40;
+        }
+
+        p {
+            color: #687086;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce0eb;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #5145e5;
+            border-color: #5145e5;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #5145e5;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        #login-message {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #5145e5;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-card">
+
+        <h1>Mwalimu Insight</h1>
+        <h2>Administrator Login</h2>
+
+        <p>
+            Sign in using your administrator username and password.
+        </p>
+
+        <form id="login-form">
+
+            <label for="username">Username</label>
+            <input
+                type="text"
+                id="username"
+                placeholder="Enter administrator username"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" id="login-button">
+                Sign In
+            </button>
+
+        </form>
+
+        <p id="login-message" role="status" aria-live="polite"></p>
+
+        <a class="back-link" href="index.html">
+            Back to main website
+        </a>
+
+    </div>
+
+    <script>
+        const form = document.getElementById("login-form");
+        const message = document.getElementById("login-message");
+        const button = document.getElementById("login-button");
+
+        // Check whether an administrator is already logged in.
+        async function checkAdminSession() {
+            try {
+                const response = await fetch(
+                    "http://127.0.0.1:3000/api/admin/me",
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                if (response.ok) {
+                    window.location.href = "admin.html";
+                }
+            } catch (error) {
+                console.error("Admin session check failed:", error);
+            }
+        }
+
+        checkAdminSession();
+
+        // Administrator login.
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            message.textContent = "Checking administrator details...";
+            message.style.color = "#687086";
+            button.disabled = true;
+
+            try {
+                const response = await fetch(
+                    "http://127.0.0.1:3000/api/admin/login",
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username: document.getElementById("username").value.trim(),
+                            password: document.getElementById("password").value
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || "Administrator login failed."
+                    );
+                }
+
+                message.textContent =
+                    "Welcome, " + data.administrator.name +
+                    "! Opening administrator dashboard...";
+
+                message.style.color = "green";
+
+                setTimeout(() => {
+                    window.location.href = "admin.html";
+                }, 1000);
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.style.color = "red";
+
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+
+</body>
+</html>

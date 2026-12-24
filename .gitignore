@@ -1,0 +1,15 @@
+﻿.env
+.env.*
+!.env.example
+node_modules/
+uploads/
+data/students.json
+data/administrators.json
+data/submissions.json
+data/student_activity.json
+*.log
+*.db
+*.sqlite
+*.sqlite3
+backend/.env
+backend/.env.*

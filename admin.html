@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Mwalimu Insight</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f6fb;
+            color: #252a40;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #20213a;
+            color: white;
+            padding: 28px 20px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 45px;
+            color: white;
+        }
+
+        .brand span {
+            color: #a9a2ff;
+        }
+
+        .nav-label {
+            color: #9da0b8;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 13px 15px;
+            color: #d8d9e6;
+            text-decoration: none;
+            border-radius: 9px;
+            margin-bottom: 8px;
+        }
+
+        .nav-item.active,
+        .nav-item:hover {
+            background: #5145e5;
+            color: white;
+        }
+
+        .sidebar-footer {
+            margin-top: 45px;
+            border-top: 1px solid #41415b;
+            padding-top: 20px;
+        }
+
+        .sidebar-footer button {
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            background: #3a3b57;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            margin: 0 0 7px;
+            font-size: 26px;
+        }
+
+        .muted {
+            color: #747b91;
+        }
+
+        .admin-user {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.04);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card,
+        .panel {
+            background: white;
+            border-radius: 13px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.04);
+        }
+
+        .stat-card p {
+            margin: 0 0 13px;
+            color: #747b91;
+            font-size: 14px;
+        }
+
+        .stat-card h2 {
+            margin: 0;
+            font-size: 30px;
+            color: #5145e5;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 22px;
+        }
+
+        .panel h3 {
+            margin: 0 0 20px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 520px;
+        }
+
+        th, td {
+            padding: 13px 10px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f6;
+            font-size: 13px;
+        }
+
+        th {
+            color: #747b91;
+            font-weight: 600;
+        }
+
+        .activity-item {
+            border-bottom: 1px solid #edf0f6;
+            padding: 13px 0;
+        }
+
+        .activity-item:last-child {
+            border-bottom: 0;
+        }
+
+        .activity-item strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .activity-item small {
+            color: #747b91;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 9px;
+            background: #eeeaff;
+            color: #5145e5;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .message {
+            color: #747b91;
+            font-size: 14px;
+            padding: 15px 0;
+        }
+
+        .refresh-button {
+            border: 0;
+            background: #5145e5;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .brand {
+                margin-bottom: 20px;
+            }
+
+            .sidebar-footer {
+                margin-top: 15px;
+            }
+
+            .main {
+                padding: 20px 14px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">Mwalimu <span>Insight</span></div>
+
+        <div class="nav-label">Administration</div>
+
+        <a href="admin.html" class="nav-item active">Dashboard</a>
+
+        <a href="#students" class="nav-item">Students</a>
+
+        <a href="#submissions" class="nav-item">Submissions</a>
+
+        <a href="#activity" class="nav-item">Student Activity</a>
+
+        <div class="sidebar-footer">
+            <button id="logout-button">Logout</button>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Administrator Dashboard</h1>
+                <p class="muted">Monitor student learning and system activity.</p>
+            </div>
+
+            <div class="admin-user">
+                <strong id="admin-name">Administrator</strong>
+            </div>
+        </header>
+
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Total Students</p>
+                <h2 id="total-students">—</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Total Submissions</p>
+                <h2 id="total-submissions">—</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>AI Questions Asked</p>
+                <h2 id="total-questions">—</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Work Submissions</p>
+                <h2 id="total-work">—</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Activity Records</p>
+                <h2 id="total-activity">—</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Learner Profiles</p>
+                <h2 id="total-profiles">—</h2>
+            </div>
+
+        </section>
+
+        <section class="content-grid">
+
+            <div class="panel" id="submissions">
+                <h3>Recent Student Submissions</h3>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Assignment</th>
+                                <th>Subject</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="submissions-list">
+                            <tr>
+                                <td colspan="4">Loading submissions...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel" id="activity">
+                <h3>Recent Student Activity</h3>
+
+                <div id="activity-list">
+                    <p class="message">Loading activity...</p>
+                </div>
+            </div>
+
+        </section>
+
+        <div style="margin-top: 22px; text-align: right;">
+            <button class="refresh-button" id="refresh-button">
+                Refresh Dashboard
+            </button>
+        </div>
+
+        <p id="dashboard-message" class="message" role="status"></p>
+
+    </main>
+
+</div>
+
+<script>
+    const API = "http://127.0.0.1:3000/api";
+
+    const message = document.getElementById("dashboard-message");
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
+    }
+
+    function formatDate(value) {
+        if (!value) return "Date unavailable";
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? "Date unavailable"
+            : date.toLocaleString();
+    }
+
+    async function checkAdmin() {
+        const response = await fetch(API + "/admin/me", {
+            credentials: "include"
+        });
+
+        if (!response.ok) {
+            window.location.replace("admin-login.html");
+            return null;
+        }
+
+        const data = await response.json();
+
+        document.getElementById("admin-name").textContent =
+            data.administrator.name;
+
+        return data.administrator;
+    }
+
+    async function loadDashboard() {
+        try {
+            message.textContent = "Loading dashboard...";
+
+            const response = await fetch(API + "/admin/dashboard", {
+                credentials: "include"
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.replace("admin-login.html");
+                return;
+            }
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Dashboard loading failed.");
+            }
+
+            const stats = data.statistics || {};
+
+            document.getElementById("total-students").textContent =
+                stats.total_students ?? 0;
+
+            document.getElementById("total-submissions").textContent =
+                stats.total_submissions ?? 0;
+
+            document.getElementById("total-questions").textContent =
+                stats.total_ai_questions ?? 0;
+
+            document.getElementById("total-work").textContent =
+                stats.total_work_submissions ?? 0;
+
+            document.getElementById("total-activity").textContent =
+                stats.total_activity_records ?? 0;
+
+            document.getElementById("total-profiles").textContent =
+                stats.total_learner_profiles ?? 0;
+
+            renderSubmissions(data.recent_submissions || []);
+            renderActivity(data.recent_activity || []);
+
+            message.textContent = "Dashboard updated successfully.";
+
+        } catch (error) {
+            console.error("Dashboard error:", error);
+            message.textContent = error.message;
+            message.style.color = "red";
+        }
+    }
+
+    function renderSubmissions(submissions) {
+        const container = document.getElementById("submissions-list");
+
+        if (!submissions.length) {
+            container.innerHTML = `
+                <tr>
+                    <td colspan="4">No submissions recorded yet.</td>
+                </tr>
+            `;
+            return;
+        }
+
+        container.innerHTML = submissions.map(item => {
+            const score = item.estimated_score !== null &&
+                          item.estimated_score !== undefined &&
+                          item.maximum_marks !== null &&
+                          item.maximum_marks !== undefined
+                ? `${escapeHTML(item.estimated_score)} / ${escapeHTML(item.maximum_marks)}`
+                : "Not available";
+
+            return `
+                <tr>
+                    <td>${escapeHTML(item.student_name)}</td>
+                    <td>${escapeHTML(item.title)}</td>
+                    <td>${escapeHTML(item.subject)}</td>
+                    <td>${score}</td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    function renderActivity(activities) {
+        const container = document.getElementById("activity-list");
+
+        if (!activities.length) {
+            container.innerHTML =
+                '<p class="message">No student activity recorded yet.</p>';
+            return;
+        }
+
+        container.innerHTML = activities.map(item => {
+            const isQuestion = item.event_type === "ai_question";
+
+            const heading = isQuestion
+                ? "Asked Mwalimu AI a question"
+                : "Submitted an assignment";
+
+            const detail = isQuestion
+                ? item.question
+                : `${item.title || "Assignment"} (${item.subject || "Subject unavailable"})`;
+
+            return `
+                <div class="activity-item">
+                    <strong>${escapeHTML(item.student_name || "Student")}</strong>
+                    <span class="status">${heading}</span>
+                    <p>${escapeHTML(detail || "")}</p>
+                    <small>${escapeHTML(formatDate(item.created_at))}</small>
+                </div>
+            `;
+        }).join("");
+    }
+
+    document.getElementById("refresh-button").addEventListener(
+        "click",
+        loadDashboard
+    );
+
+    document.getElementById("logout-button").addEventListener(
+        "click",
+        async function() {
+            try {
+                await fetch(API + "/admin/logout", {
+                    method: "POST",
+                    credentials: "include"
+                });
+            } finally {
+                window.location.replace("admin-login.html");
+            }
+        }
+    );
+
+    async function initializeDashboard() {
+        const administrator = await checkAdmin();
+
+        if (administrator) {
+            await loadDashboard();
+        }
+    }
+
+    initializeDashboard();
+</script>
+
+</body>
+</html>

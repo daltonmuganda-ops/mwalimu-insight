@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login | Mwalimu Insight</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: #f4f6fb;
+        }
+
+        .login-card {
+            width: min(420px, 92%);
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.08);
+        }
+
+        h1 {
+            color: #5145e5;
+            margin-bottom: 8px;
+        }
+
+        p {
+            color: #687086;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce0eb;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #5145e5;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        #login-message {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #5145e5;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-card">
+        <h1>Mwalimu Insight</h1>
+        <h2>Student Login</h2>
+
+        <p>Sign in using your school admission number and password.</p>
+
+        <form id="login-form">
+            <label for="admission">Admission Number</label>
+            <input
+                type="text"
+                id="admission"
+                placeholder="e.g. MI001"
+                required
+            >
+
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button type="submit" id="login-button">
+                Sign In
+            </button>
+        </form>
+
+        <p id="login-message" role="status"></p>
+
+        <a class="back-link" href="index.html">
+            Back to main website
+        </a>
+    </div>
+
+    <script>
+        const form = document.getElementById("login-form");
+        const message = document.getElementById("login-message");
+        const button = document.getElementById("login-button");
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            message.textContent = "Checking your details...";
+            button.disabled = true;
+
+            try {
+                const response = await fetch(
+                    "http://127.0.0.1:3000/api/login",
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            admission_number: document.getElementById("admission").value,
+                            password: document.getElementById("password").value
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Login failed.");
+                }
+
+                message.textContent =
+                 "Welcome, " + data.student.name + "! Login successful. Opening your portal...";
+
+                message.style.color = "green";
+
+               setTimeout(() => {
+                 window.location.href = "student.html";
+               }, 1000);
+
+            } catch (error) {
+                message.textContent = error.message;
+                message.style.color = "red";
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

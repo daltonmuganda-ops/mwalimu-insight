@@ -1,0 +1,81 @@
+
+[
+  {
+    "id": 1,
+    "admission_number": "MI001",
+    "name": "Amina Hassan",
+    "grade": "Grade 10",
+    "pathway": "STEM",
+    "learning_area": "Core Mathematics",
+    "average_score": 82,
+    "progress": "Good",
+    "strength": "Problem solving",
+    "learning_gap": "Algebraic expressions",
+    "recommended_revision": "Practice simplifying and expanding algebraic expressions."
+  },
+  {
+    "id": 2,
+    "admission_number": "MI002",
+    "name": "Brian Otieno",
+    "grade": "Grade 10",
+    "pathway": "Social Sciences",
+    "learning_area": "English",
+    "average_score": 68,
+    "progress": "Developing",
+    "strength": "Reading comprehension",
+    "learning_gap": "Essay organisation",
+    "recommended_revision": "Practise planning essays and organising paragraphs."
+  },
+  {
+    "id": 3,
+    "admission_number": "MI003",
+    "name": "Carol Wanjiku",
+    "grade": "Grade 11",
+    "pathway": "Arts & Sports Science",
+    "learning_area": "Kiswahili",
+    "average_score": 76,
+    "progress": "Good",
+    "strength": "Oral communication",
+    "learning_gap": "Insha writing",
+    "recommended_revision": "Practise insha structure, vocabulary and paragraph development."
+  },
+  {
+    "id": 4,
+    "admission_number": "MI004",
+    "name": "David Kiptoo",
+    "grade": "Grade 11",
+    "pathway": "STEM",
+    "learning_area": "Physics",
+    "average_score": 55,
+    "progress": "Needs support",
+    "strength": "Scientific observation",
+    "learning_gap": "Application of formulas",
+    "recommended_revision": "Work through guided physics calculations and practical examples."
+  },
+  {
+    "id": 5,
+    "admission_number": "MI005",
+    "name": "Esther Njeri",
+    "grade": "Grade 12",
+    "pathway": "Social Sciences",
+    "learning_area": "History and Citizenship",
+    "average_score": 88,
+    "progress": "Excellent",
+    "strength": "Historical analysis",
+    "learning_gap": "Referencing evidence",
+    "recommended_revision": "Practise supporting historical arguments with relevant evidence."
+  },
+  {
+    "id": 6,
+    "admission_number": "MI006",
+    "name": "Felix Mwangi",
+    "grade": "Grade 12",
+    "pathway": "Arts & Sports Science",
+    "learning_area": "Sports and Recreation",
+    "average_score": 61,
+    "progress": "Developing",
+    "strength": "Team participation",
+    "learning_gap": "Performance analysis",
+    "recommended_revision": "Review performance assessment and practical training records."
+  }
+]

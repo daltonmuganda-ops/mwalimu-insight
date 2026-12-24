@@ -1,0 +1,1034 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Mwalimu Insight Student Learning Portal">
+    <title>Student Portal | Mwalimu Insight</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- ================= STUDENT SIDEBAR ================= -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">M</div>
+            <div>
+                <h2>Mwalimu Insight</h2>
+                <span>LEARNING INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <p class="nav-heading">STUDENT MENU</p>
+
+            <a href="#dashboard" class="nav-link active">
+                <span>▦</span> My Dashboard
+            </a>
+
+            <a href="#my-profile" class="nav-link">
+                <span>♙</span> My Profile
+            </a>
+
+            <a href="#my-learning" class="nav-link">
+                <span>▧</span> My Subjects
+            </a>
+
+            <a href="#ai-assistant" class="nav-link">
+                <span>✧</span> AI Learning Assistant
+            </a>
+
+            <a href="#my-assessments" class="nav-link">
+                <span>▤</span> My Assessments
+            </a>
+
+            <a href="#my-results" class="nav-link">
+                <span>▥</span> My Results
+            </a>
+
+            <a href="#my-progress" class="nav-link">
+                <span>◷</span> My Progress
+            </a>
+
+            <a href="#my-gaps" class="nav-link">
+                <span>⌕</span> Learning Gaps
+            </a>
+
+            <a href="#my-revision" class="nav-link">
+                <span>✧</span> Revision Plans
+            </a>
+
+            <p class="nav-heading">ACCOUNT</p>
+
+            <a href="index.html" class="nav-link">
+                <span>⌂</span> Main Website
+            </a>
+
+            <a href="#" class="nav-link" id="sidebar-logout">
+                <span>↪</span> Log Out
+            </a>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-avatar">ST</div>
+            <div>
+                <strong id="sidebar-student-name">Student</strong>
+                <span>Student Account</span>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="main-content" id="dashboard">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">Mwalimu Insight / Student Portal</p>
+                <h1>My Learning Dashboard</h1>
+            </div>
+
+            <button id="logout-button" type="button">
+                Log Out
+            </button>
+        </header>
+
+
+        <!-- WELCOME -->
+        <section class="welcome-section">
+            <div>
+                <p class="eyebrow">CBC SENIOR SCHOOL STUDENT PORTAL</p>
+
+                <h2>
+                    Welcome, <span id="student-name">Loading...</span>!
+                </h2>
+
+                <p>
+                    Your personal learning space. Monitor your progress,
+                    explore your learning areas and receive learning support.
+                </p>
+            </div>
+        </section>
+
+
+        <!-- DASHBOARD STATISTICS -->
+        <section class="stats-grid">
+
+            <article class="stat-card">
+                <span class="stat-label">Admission Number</span>
+                <h2 id="admission-number">--</h2>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-label">Grade</span>
+                <h2 id="student-grade">--</h2>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-label">CBC Pathway</span>
+                <h2 id="student-pathway">--</h2>
+            </article>
+
+            <article class="stat-card">
+                <span class="stat-label">Average Score</span>
+                <h2 id="student-score">--</h2>
+            </article>
+
+        </section>
+
+
+        <!-- ================= MY PROFILE ================= -->
+        <section class="panel section-panel" id="my-profile">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>My Profile</h3>
+                    <p>Your personal student information.</p>
+                </div>
+            </div>
+
+            <div class="content-grid">
+
+                <div>
+                    <strong>Student Name</strong>
+                    <p id="profile-name">Loading...</p>
+                </div>
+
+                <div>
+                    <strong>Admission Number</strong>
+                    <p id="profile-admission">Loading...</p>
+                </div>
+
+                <div>
+                    <strong>Grade</strong>
+                    <p id="profile-grade">Loading...</p>
+                </div>
+
+                <div>
+                    <strong>CBC Pathway</strong>
+                    <p id="profile-pathway">Loading...</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= MY SUBJECTS ================= -->
+        <section class="panel section-panel" id="my-learning">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>My Subjects and Learning Areas</h3>
+                    <p>Your recorded learning area.</p>
+                </div>
+            </div>
+
+            <div id="student-learning">
+                Loading learning information...
+            </div>
+
+            <p>
+                Your complete subject combination will be displayed
+                when subject records are connected.
+            </p>
+
+        </section>
+
+        <!-- ================= AI ASSISTANT ================= -->
+        <section class="panel section-panel" id="ai-assistant">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>My AI Learning Assistant</h3>
+                    <p>Ask questions or upload assignments for AI assessment.</p>
+                </div>
+            </div>
+
+            <div id="ai-connection-status" role="status">
+                Mwalimu AI is ready.
+            </div>
+
+            <div id="chat-messages"
+                 style="height:350px; overflow-y:auto; padding:15px;
+                        border:1px solid #e5e7eb; border-radius:12px;
+                        margin:15px 0; background:#f9fafb;">
+                <p><strong>Mwalimu AI</strong></p>
+                <p>Hello! What would you like to learn today?</p>
+            </div>
+
+            <form id="ai-chat-form"
+                  style="display:flex; gap:10px; flex-wrap:wrap;">
+
+                <label for="ai-file">📎 Attach work</label>
+
+                <input type="file" id="ai-file"
+                       accept=".pdf,.jpg,.jpeg,.png">
+
+                <input type="text" id="ai-message"
+                       placeholder="Ask a question or give assessment instructions..."
+                       style="flex:1; min-width:200px;">
+
+                <button type="submit" id="ai-send-button">Send</button>
+
+            </form>
+
+            <p id="ai-file-name">No file attached.</p>
+            <p id="ai-upload-status" role="status"></p>
+
+            <div id="my-work-history">
+                <h4>My Previous Submissions</h4>
+            </div>
+
+        </section>
+        <!-- ================= ASSESSMENTS ================= -->
+        <section class="panel section-panel" id="my-assessments">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>My Assessments</h3>
+                    <p>Your assigned assessments and learning activities.</p>
+                </div>
+            </div>
+
+            <p>
+                Your assessments will appear here when the assessment
+                system is connected.
+            </p>
+        </section>
+
+	
+
+        <!-- ================= RESULTS ================= -->
+        <section class="panel section-panel" id="my-results">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>My Results</h3>
+                    <p>Your assessment performance and teacher feedback.</p>
+                </div>
+            </div>
+
+            <p>
+                Your verified assessment results will appear here
+                when connected to the assessment system.
+            </p>
+
+        </section>
+        <!-- ================= PROGRESS AND STRENGTH ================= -->
+        <section class="content-grid section-panel" id="my-progress">
+
+            <article class="panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>My Learning Progress</h3>
+                        <p>Your current recorded progress.</p>
+                    </div>
+                </div>
+
+                <div id="student-progress">
+                    Loading...
+                </div>
+
+            </article>
+
+
+            <article class="panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>My Strength</h3>
+                        <p>An area where you demonstrate ability.</p>
+                    </div>
+                </div>
+
+                <div id="student-strength">
+                    Loading...
+                </div>
+
+            </article>
+
+        </section>
+
+
+        <!-- ================= LEARNING GAPS ================= -->
+        <section class="panel section-panel" id="my-gaps">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>My Identified Learning Gaps</h3>
+                    <p>Areas that may need additional learning support.</p>
+                </div>
+            </div>
+
+            <div id="student-gap">
+                Loading...
+            </div>
+
+        </section>
+
+
+        <!-- ================= REVISION PLANS ================= -->
+        <section class="panel section-panel" id="my-revision">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>My Personalised Revision Plans</h3>
+                    <p>Suggested revision based on your available learning record.</p>
+                </div>
+            </div>
+
+            <div id="student-revision">
+                Loading...
+            </div>
+
+        </section>
+
+
+        <!-- STATUS MESSAGE -->
+        <p id="dashboard-message" role="status"></p>
+
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p>
+                Mwalimu Insight |
+                CBC Senior School Learning Intelligence
+            </p>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+
+const API_BASE = "http://127.0.0.1:3000";
+
+
+/* LOAD STUDENT DASHBOARD */
+async function loadStudentDashboard() {
+
+    const dashboardMessage =
+        document.getElementById("dashboard-message");
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE}/api/my-learning`,
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        const data = await response.json();
+
+        if (response.status === 401) {
+            window.location.href = "student-login.html";
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Unable to load student information."
+            );
+        }
+
+        const learner = data.learner;
+
+        if (!learner) {
+            throw new Error("Student learning record was not found.");
+        }
+
+
+        /* STUDENT NAME */
+        document.getElementById("student-name").textContent =
+            learner.name || "Student";
+
+        document.getElementById("sidebar-student-name").textContent =
+            learner.name || "Student";
+
+
+        /* STUDENT PROFILE */
+        document.getElementById("profile-name").textContent =
+            learner.name || "Not available";
+
+        document.getElementById("profile-admission").textContent =
+            learner.admission_number || "Not available";
+
+        document.getElementById("profile-grade").textContent =
+            learner.grade || "Not assigned";
+
+        document.getElementById("profile-pathway").textContent =
+            learner.pathway || "Not assigned";
+
+
+        /* DASHBOARD STATISTICS */
+        document.getElementById("admission-number").textContent =
+            learner.admission_number || "--";
+
+        document.getElementById("student-grade").textContent =
+            learner.grade || "Not assigned";
+
+        document.getElementById("student-pathway").textContent =
+            learner.pathway || "Not assigned";
+
+        document.getElementById("student-score").textContent =
+            learner.average_score != null
+                ? learner.average_score + "%"
+                : "Not available";
+
+
+        /* LEARNING INFORMATION */
+        document.getElementById("student-learning").textContent =
+            learner.learning_area || "No learning area recorded.";
+
+
+        /* PROGRESS */
+        document.getElementById("student-progress").textContent =
+            learner.progress || "Not recorded";
+
+
+        /* STRENGTH */
+        document.getElementById("student-strength").textContent =
+            learner.strength || "Not recorded";
+
+
+        /* LEARNING GAP */
+        document.getElementById("student-gap").textContent =
+            learner.learning_gap || "No learning gap recorded.";
+
+
+        /* REVISION RECOMMENDATION */
+        document.getElementById("student-revision").textContent =
+            learner.recommended_revision ||
+            "No revision recommendation available.";
+
+
+        /* SUCCESS MESSAGE */
+        dashboardMessage.textContent =
+            "Your learning information was loaded successfully.";
+
+        dashboardMessage.style.color = "green";
+
+    }
+
+    catch (error) {
+
+        dashboardMessage.textContent = error.message;
+        dashboardMessage.style.color = "red";
+
+        console.error(
+            "Student dashboard error:",
+            error
+        );
+
+    }
+
+}
+// ============================================
+
+/* LOGOUT FUNCTION */
+async function logoutStudent() {
+
+    try {
+
+        await fetch(
+            `${API_BASE}/api/logout`,
+            {
+                method: "POST",
+                credentials: "include"
+            }
+        );
+
+    }
+
+    catch (error) {
+
+        console.error("Logout error:", error);
+
+    }
+
+    window.location.href = "student-login.html";
+
+}
+
+
+/* TOP LOGOUT BUTTON */
+document
+    .getElementById("logout-button")
+    .addEventListener("click", logoutStudent);
+
+
+/* SIDEBAR LOGOUT */
+document
+    .getElementById("sidebar-logout")
+    .addEventListener("click", function(event) {
+
+        event.preventDefault();
+
+        logoutStudent();
+
+    });
+
+
+
+/* ================= AI LEARNING ASSISTANT ================= */
+
+const chatForm = document.getElementById("ai-chat-form");
+const chatMessages = document.getElementById("chat-messages");
+const aiInput = document.getElementById("ai-message");
+const aiSendButton = document.getElementById("ai-send-button");
+const aiConnectionStatus = document.getElementById("ai-connection-status");
+
+const aiFile = document.getElementById("ai-file");
+const aiFileName = document.getElementById("ai-file-name");
+const aiUploadStatus = document.getElementById("ai-upload-status");
+const myWorkHistory = document.getElementById("my-work-history");
+
+let chatHistory = [];
+
+
+
+/* ============================================
+   MARKDOWN FORMATTER FOR AI FEEDBACK
+============================================ */
+
+function escapeHTML(text) {
+    return String(text).replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[char];
+    });
+}
+
+
+function formatInlineMarkdown(text) {
+
+    let safe = escapeHTML(text);
+
+    // Clean escaped Markdown symbols
+    safe = safe.replace(/\\([*#_`])/g, "$1");
+
+    // Remove unwanted HTML spacing entities
+    safe = safe.replace(/&amp;#x20;/gi, " ");
+    safe = safe.replace(/&amp;nbsp;/gi, " ");
+
+    // Bold text
+    safe = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+
+    // Inline code
+    safe = safe.replace(/`([^`]+)`/g, "<code>$1</code>");
+
+    // Italic text
+    safe = safe.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
+
+    return safe;
+}
+
+
+/* DISPLAY FORMATTED AI FEEDBACK */
+
+function renderAIFeedback(container, message) {
+
+    container.replaceChildren();
+
+    const lines = String(message || "")
+        .replace(/\r\n/g, "\n")
+        .split("\n");
+
+    let currentList = null;
+    let currentListType = null;
+
+    function closeList() {
+        currentList = null;
+        currentListType = null;
+    }
+
+    lines.forEach(function(rawLine) {
+
+        let line = rawLine.trim();
+
+        if (!line) {
+            closeList();
+            return;
+        }
+
+        // Remove Markdown heading symbols
+        const headingMatch = line.match(/^#{1,3}\s+(.+)$/);
+
+        if (headingMatch) {
+            closeList();
+
+            const heading = document.createElement("h4");
+            heading.innerHTML = formatInlineMarkdown(headingMatch[1]);
+
+            container.appendChild(heading);
+            return;
+        }
+
+        // Numbered lists
+        const numberedMatch = line.match(/^\d+[.)]\s+(.+)$/);
+
+        // Bullet lists, including escaped AI asterisks
+        const bulletMatch = line.match(/^(?:\\?\*|-|•)\s+(.+)$/);
+
+        if (numberedMatch || bulletMatch) {
+
+            const listType = numberedMatch ? "ol" : "ul";
+
+            if (currentListType !== listType) {
+                closeList();
+
+                currentList = document.createElement(listType);
+                currentList.style.paddingLeft = "25px";
+                currentList.style.margin = "8px 0";
+
+                container.appendChild(currentList);
+                currentListType = listType;
+            }
+
+            const item = document.createElement("li");
+
+            item.innerHTML = formatInlineMarkdown(
+                numberedMatch ? numberedMatch[1] : bulletMatch[1]
+            );
+
+            item.style.marginBottom = "6px";
+
+            currentList.appendChild(item);
+            return;
+        }
+
+        closeList();
+
+        // Ordinary paragraphs
+        const paragraph = document.createElement("p");
+
+        paragraph.innerHTML = formatInlineMarkdown(line);
+        paragraph.style.margin = "7px 0";
+        paragraph.style.lineHeight = "1.7";
+
+        container.appendChild(paragraph);
+
+    });
+
+}
+
+
+/* DISPLAY MESSAGES IN THE AI CHAT */
+
+function addChatMessage(sender, message, isStudent = false) {
+
+    const messageBox = document.createElement("div");
+
+    messageBox.style.padding = "15px";
+    messageBox.style.borderRadius = "10px";
+    messageBox.style.marginBottom = "12px";
+    messageBox.style.background = isStudent ? "#e8f0ff" : "#eeedff";
+
+    const senderName = document.createElement("strong");
+
+    senderName.textContent = sender;
+    senderName.style.display = "block";
+    senderName.style.marginBottom = "10px";
+
+    const messageText = document.createElement("div");
+
+    messageText.style.whiteSpace = "normal";
+
+    renderAIFeedback(messageText, message);
+
+    messageBox.appendChild(senderName);
+    messageBox.appendChild(messageText);
+
+    chatMessages.appendChild(messageBox);
+
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+/* CHECK ATTACHED FILE */
+
+aiFile.addEventListener("change", function() {
+
+    const file = aiFile.files[0];
+
+    aiUploadStatus.textContent = "";
+
+    if (!file) {
+        aiFileName.textContent = "No file attached.";
+        return;
+    }
+
+    const allowedTypes = [
+        "application/pdf",
+        "image/jpeg",
+        "image/png"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        aiFile.value = "";
+        aiFileName.textContent = "No file attached.";
+        aiUploadStatus.textContent = "Please select a PDF, JPG or PNG file.";
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        aiFile.value = "";
+        aiFileName.textContent = "No file attached.";
+        aiUploadStatus.textContent = "Maximum file size is 10MB.";
+        return;
+    }
+
+    aiFileName.textContent = "Attached: " + file.name;
+
+});
+
+
+/* LOAD PREVIOUS SUBMISSIONS */
+
+async function loadMyWork() {
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE}/api/work/my-submissions`,
+            {
+                method: "GET",
+                credentials: "include"
+            }
+        );
+
+        if (response.status === 401) {
+            window.location.href = "student-login.html";
+            return;
+        }
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load submissions.");
+        }
+
+        myWorkHistory.replaceChildren();
+
+        const heading = document.createElement("h4");
+        heading.textContent = "My Previous Submissions";
+        myWorkHistory.appendChild(heading);
+
+        const submissions = data.submissions || [];
+
+        if (submissions.length === 0) {
+
+            const emptyMessage = document.createElement("p");
+            emptyMessage.textContent = "You have not submitted any work yet.";
+            myWorkHistory.appendChild(emptyMessage);
+            return;
+
+        }
+
+        submissions.forEach(function(item) {
+
+            const card = document.createElement("div");
+
+            card.style.padding = "15px";
+            card.style.marginBottom = "12px";
+            card.style.border = "1px solid #e5e7eb";
+            card.style.borderRadius = "10px";
+
+            const title = document.createElement("h4");
+            title.textContent = item.title || item.original_filename || "Assignment";
+
+            const details = document.createElement("p");
+            details.textContent =
+                `${item.subject || "General"} | ${item.status || "Submitted"} | ` +
+                `${item.submitted_at ? new Date(item.submitted_at).toLocaleString() : ""}`;
+
+            const feedbackButton = document.createElement("button");
+            feedbackButton.type = "button";
+            feedbackButton.textContent = "View AI Feedback";
+
+            feedbackButton.addEventListener("click", function() {
+
+                addChatMessage(
+                    "Mwalimu AI — Previous Assessment",
+                    item.ai_feedback || "No AI feedback is available."
+                );
+
+                document.getElementById("ai-assistant").scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            });
+
+            card.appendChild(title);
+            card.appendChild(details);
+            card.appendChild(feedbackButton);
+
+            myWorkHistory.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Submission history error:", error);
+
+        myWorkHistory.textContent =
+            "Unable to load your previous submissions.";
+
+    }
+
+}
+
+
+/* SEND CHAT MESSAGE OR SUBMIT WORK */
+
+chatForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const message = aiInput.value.trim();
+    const file = aiFile.files[0];
+
+    if (!message && !file) {
+        aiUploadStatus.textContent = "Enter a question or attach your work.";
+        return;
+    }
+
+    aiSendButton.disabled = true;
+    aiSendButton.textContent = "Please wait...";
+
+    try {
+
+        /* FILE UPLOAD AND AI ASSESSMENT */
+
+        if (file) {
+
+            addChatMessage(
+                "You",
+                `Attached work: ${file.name}${message ? "\n" + message : ""}`,
+                true
+            );
+
+            const formData = new FormData();
+
+            formData.append("title", file.name);
+            formData.append("subject", "General");
+            formData.append(
+                "instructions",
+                message || "Please assess this work and provide detailed feedback."
+            );
+            formData.append("workFile", file);
+
+            aiUploadStatus.textContent =
+                "Uploading and assessing your work...";
+
+            const response = await fetch(
+                `${API_BASE}/api/work/upload`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    body: formData
+                }
+            );
+
+            const data = await response.json();
+
+            if (response.status === 401) {
+                window.location.href = "student-login.html";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || data.error || data.debug ||
+                    "Assignment assessment failed."
+                );
+            }
+
+            const feedback =
+                data.submission?.ai_feedback ||
+                data.ai_feedback;
+
+            if (!feedback) {
+                throw new Error("The AI did not return assessment feedback.");
+            }
+
+            addChatMessage(
+                "Mwalimu AI — Assignment Assessment",
+                feedback
+            );
+
+            aiUploadStatus.textContent =
+                "Your work has been assessed.";
+
+            aiFile.value = "";
+            aiFileName.textContent = "No file attached.";
+            aiInput.value = "";
+
+            await loadMyWork();
+
+        }
+
+        /* NORMAL AI TUTORING CHAT */
+
+        else {
+
+            addChatMessage("You", message, true);
+
+            aiInput.value = "";
+            aiConnectionStatus.textContent = "Mwalimu AI is thinking...";
+
+            const response = await fetch(
+                `${API_BASE}/api/assistant/chat`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        message: message,
+                        history: chatHistory
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (response.status === 401) {
+                window.location.href = "student-login.html";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "AI assistant request failed."
+                );
+            }
+
+            const reply = data.answer || data.reply || data.response;
+
+            if (!reply) {
+                throw new Error("Mwalimu AI returned an empty response.");
+            }
+
+            addChatMessage("Mwalimu AI", reply);
+
+            chatHistory.push(
+                { role: "user", text: message },
+                { role: "model", text: reply }
+            );
+
+            chatHistory = chatHistory.slice(-10);
+
+            aiConnectionStatus.textContent = "Mwalimu AI is connected.";
+
+        }
+
+    } catch (error) {
+
+        console.error("AI assistant error:", error);
+
+        addChatMessage("System", error.message);
+
+        aiUploadStatus.textContent = error.message;
+        aiConnectionStatus.textContent = "Please check the AI connection.";
+
+    } finally {
+
+        aiSendButton.disabled = false;
+        aiSendButton.textContent = "Send";
+
+    }
+
+});
+
+
+/* LOAD SUBMISSION HISTORY WHEN PORTAL OPENS */
+
+loadMyWork();
+
+/* INITIALISE DASHBOARD */
+loadStudentDashboard();</script>
+
+</body>
+</html>
+```
