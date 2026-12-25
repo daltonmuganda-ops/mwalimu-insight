@@ -90,13 +90,14 @@
         <p>Sign in using your school admission number and password.</p>
 
         <form id="login-form">
-            <label for="admission">Admission Number</label>
-            <input
-                type="text"
-                id="admission"
-                placeholder="e.g. MI001"
-                required
-            >
+            <label for="admission">Admission Number or Username</label>
+<input
+    type="text"
+    id="admission"
+    placeholder="e.g. MI001 or amina.hassan"
+    autocomplete="username"
+    required
+>
 
             <label for="password">Password</label>
             <input
@@ -119,6 +120,11 @@
     </div>
 
     <script>
+        if (sessionStorage.getItem("mwalimu_landing_pass") !== "yes") {
+    window.location.replace("index.html");
+} else {
+    sessionStorage.removeItem("mwalimu_landing_pass");
+}
         const form = document.getElementById("login-form");
         const message = document.getElementById("login-message");
         const button = document.getElementById("login-button");

@@ -1,0 +1,301 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration | Mwalimu Insight</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f4f6fb;
+            display: grid;
+            place-items: center;
+            padding: 25px 15px;
+        }
+
+        .register-card {
+            width: min(520px, 100%);
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.08);
+        }
+
+        h1 {
+            color: #5145e5;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            color: #252a40;
+        }
+
+        p {
+            color: #687086;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin: 17px 0 7px;
+            font-weight: bold;
+            color: #33394f;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #dce0eb;
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #5145e5;
+            border-color: #5145e5;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #5145e5;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait;
+        }
+
+        #message {
+            margin-top: 18px;
+            font-size: 14px;
+        }
+
+        .account-details {
+            display: none;
+            margin-top: 20px;
+            padding: 18px;
+            background: #f0efff;
+            border-radius: 10px;
+        }
+
+        .account-details strong {
+            color: #5145e5;
+        }
+
+        .login-link, .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #5145e5;
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+            .register-card {
+                padding: 24px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-card">
+
+    <h1>Mwalimu Insight</h1>
+    <h2>Student Registration</h2>
+
+    <p>
+        Create your student account and start your CBC learning journey.
+        Your admission number and username will be generated automatically.
+    </p>
+
+    <form id="register-form">
+
+        <label for="name">Full Name</label>
+        <input
+            type="text"
+            id="name"
+            placeholder="Enter your full name"
+            maxlength="100"
+            autocomplete="name"
+            required
+        >
+
+        <label for="grade">Grade</label>
+        <select id="grade" required>
+            <option value="">Select your grade</option>
+            <option value="Grade 10">Grade 10</option>
+            <option value="Grade 11">Grade 11</option>
+            <option value="Grade 12">Grade 12</option>
+        </select>
+
+        <label for="pathway">CBC Pathway</label>
+        <select id="pathway" required>
+            <option value="">Select your pathway</option>
+            <option value="STEM">STEM</option>
+            <option value="Social Sciences">Social Sciences</option>
+            <option value="Arts & Sports Science">Arts & Sports Science</option>
+        </select>
+
+        <label for="learning-area">Learning Area</label>
+        <select id="learning-area" required>
+            <option value="">Select your learning area</option>
+            <option value="Core Mathematics">Core Mathematics</option>
+            <option value="English">English</option>
+            <option value="Kiswahili">Kiswahili</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Biology">Biology</option>
+            <option value="History and Citizenship">History and Citizenship</option>
+            <option value="Geography">Geography</option>
+            <option value="Business Studies">Business Studies</option>
+            <option value="Sports and Recreation">Sports and Recreation</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label for="password">Create Password</label>
+        <input
+            type="password"
+            id="password"
+            placeholder="At least 8 characters"
+            minlength="8"
+            maxlength="128"
+            autocomplete="new-password"
+            required
+        >
+
+        <label for="confirm-password">Confirm Password</label>
+        <input
+            type="password"
+            id="confirm-password"
+            placeholder="Enter your password again"
+            minlength="8"
+            maxlength="128"
+            autocomplete="new-password"
+            required
+        >
+
+        <button type="submit" id="register-button">
+            Create Student Account
+        </button>
+
+    </form>
+
+    <p id="message" role="status" aria-live="polite"></p>
+
+    <div id="account-details" class="account-details">
+        <h3>Registration Successful!</h3>
+        <p>Your student account is ready.</p>
+
+        <p>Admission Number: <strong id="admission-number"></strong></p>
+        <p>Username: <strong id="username"></strong></p>
+        <p>Name: <strong id="student-name"></strong></p>
+
+        <a class="login-link" href="student-login.html">
+            Continue to Student Login
+        </a>
+    </div>
+
+    <a class="back-link" href="index.html">
+        Back to Main Website
+    </a>
+
+</div>
+
+<script>
+    const API = "http://127.0.0.1:3000/api";
+
+    const form = document.getElementById("register-form");
+    const button = document.getElementById("register-button");
+    const message = document.getElementById("message");
+    const accountDetails = document.getElementById("account-details");
+
+    form.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("name").value.trim();
+        const grade = document.getElementById("grade").value;
+        const pathway = document.getElementById("pathway").value;
+        const learningArea = document.getElementById("learning-area").value;
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirm-password").value;
+
+        accountDetails.style.display = "none";
+
+        if (password !== confirmPassword) {
+            message.textContent = "Passwords do not match.";
+            message.style.color = "red";
+            return;
+        }
+
+        message.textContent = "Creating your student account...";
+        message.style.color = "#687086";
+        button.disabled = true;
+
+        try {
+            const response = await fetch(API + "/register", {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    name,
+                    grade,
+                    pathway,
+                    learning_area: learningArea,
+                    password
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Registration failed.");
+            }
+
+            document.getElementById("admission-number").textContent =
+                data.student.admission_number;
+
+            document.getElementById("username").textContent =
+                data.student.username;
+
+            document.getElementById("student-name").textContent =
+                data.student.name;
+
+            accountDetails.style.display = "block";
+            form.reset();
+            form.style.display = "none";
+
+            message.textContent = data.message;
+            message.style.color = "green";
+
+        } catch (error) {
+            message.textContent = error.message;
+            message.style.color = "red";
+
+        } finally {
+            button.disabled = false;
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -256,14 +256,15 @@
             <div class="panel-heading">
                 <div>
                     <h3>My Assessments</h3>
-                    <p>Your assigned assessments and learning activities.</p>
+                    <p>Your submitted assignments and their review status.</p>
                 </div>
             </div>
 
-            <p>
-                Your assessments will appear here when the assessment
-                system is connected.
-            </p>
+            <p>Your submitted assignments and their review status.</p>
+
+<div id="student-assessments">
+    Loading your submitted assignments...
+</div>
         </section>
 
 	
@@ -278,10 +279,11 @@
                 </div>
             </div>
 
-            <p>
-                Your verified assessment results will appear here
-                when connected to the assessment system.
-            </p>
+            <p>Your available AI feedback and recorded assessment scores.</p>
+
+<div id="student-results">
+    Loading your assessment feedback...
+</div>
 
         </section>
         <!-- ================= PROGRESS AND STRENGTH ================= -->
@@ -762,9 +764,22 @@ aiFile.addEventListener("change", function() {
 });
 
 
-/* LOAD PREVIOUS SUBMISSIONS */
+
+/* LOAD STUDENT SUBMISSIONS, ASSESSMENTS AND RESULTS */
 
 async function loadMyWork() {
+
+    const assessmentsContainer =
+        document.getElementById("student-assessments");
+
+    const resultsContainer =
+        document.getElementById("student-results");
+
+    function createTextElement(tag, text) {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        return element;
+    }
 
     try {
 
@@ -772,86 +787,208 @@ async function loadMyWork() {
             `${API_BASE}/api/work/my-submissions`,
             {
                 method: "GET",
-                credentials: "include"
+                credentials: "include",
+                cache: "no-store"
             }
         );
 
         if (response.status === 401) {
-            window.location.href = "student-login.html";
+            window.location.replace("student-login.html");
             return;
         }
 
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.message || "Could not load submissions.");
+            throw new Error(
+                data.message || "Could not load student submissions."
+            );
         }
+
+        const submissions = Array.isArray(data.submissions)
+            ? data.submissions
+            : [];
+
+        // --------------------------------
+        // MY PREVIOUS SUBMISSIONS
+        // --------------------------------
 
         myWorkHistory.replaceChildren();
 
-        const heading = document.createElement("h4");
-        heading.textContent = "My Previous Submissions";
-        myWorkHistory.appendChild(heading);
+        myWorkHistory.appendChild(
+            createTextElement("h4", "My Previous Submissions")
+        );
 
-        const submissions = data.submissions || [];
+        // --------------------------------
+        // MY ASSESSMENTS
+        // --------------------------------
+
+        assessmentsContainer.replaceChildren();
 
         if (submissions.length === 0) {
 
-            const emptyMessage = document.createElement("p");
-            emptyMessage.textContent = "You have not submitted any work yet.";
-            myWorkHistory.appendChild(emptyMessage);
-            return;
+            assessmentsContainer.appendChild(
+                createTextElement(
+                    "p",
+                    "You have not submitted any assignments yet."
+                )
+            );
 
-        }
+        } else {
 
-        submissions.forEach(function(item) {
+            submissions.forEach(item => {
 
-            const card = document.createElement("div");
+                const card = document.createElement("article");
 
-            card.style.padding = "15px";
-            card.style.marginBottom = "12px";
-            card.style.border = "1px solid #e5e7eb";
-            card.style.borderRadius = "10px";
+                card.style.padding = "16px";
+                card.style.marginBottom = "12px";
+                card.style.border = "1px solid #e5e7eb";
+                card.style.borderRadius = "10px";
 
-            const title = document.createElement("h4");
-            title.textContent = item.title || item.original_filename || "Assignment";
-
-            const details = document.createElement("p");
-            details.textContent =
-                `${item.subject || "General"} | ${item.status || "Submitted"} | ` +
-                `${item.submitted_at ? new Date(item.submitted_at).toLocaleString() : ""}`;
-
-            const feedbackButton = document.createElement("button");
-            feedbackButton.type = "button";
-            feedbackButton.textContent = "View AI Feedback";
-
-            feedbackButton.addEventListener("click", function() {
-
-                addChatMessage(
-                    "Mwalimu AI — Previous Assessment",
-                    item.ai_feedback || "No AI feedback is available."
+                card.appendChild(
+                    createTextElement(
+                        "h4",
+                        item.title || item.original_filename || "Assignment"
+                    )
                 );
 
-                document.getElementById("ai-assistant").scrollIntoView({
-                    behavior: "smooth"
-                });
+                card.appendChild(
+                    createTextElement(
+                        "p",
+                        `Learning Area: ${item.subject || "General"}`
+                    )
+                );
+
+                card.appendChild(
+                    createTextElement(
+                        "p",
+                        `Status: ${item.status || "Submitted"}`
+                    )
+                );
+
+                if (item.submitted_at) {
+                    card.appendChild(
+                        createTextElement(
+                            "p",
+                            `Submitted: ${new Date(item.submitted_at).toLocaleString()}`
+                        )
+                    );
+                }
+
+                assessmentsContainer.appendChild(card);
 
             });
 
-            card.appendChild(title);
-            card.appendChild(details);
-            card.appendChild(feedbackButton);
+        }
 
-            myWorkHistory.appendChild(card);
+        // --------------------------------
+        // MY RESULTS AND AI FEEDBACK
+        // --------------------------------
 
-        });
+        resultsContainer.replaceChildren();
+
+        if (submissions.length === 0) {
+
+            resultsContainer.appendChild(
+                createTextElement(
+                    "p",
+                    "Your assessment feedback will appear here after you submit work."
+                )
+            );
+
+        } else {
+
+            submissions.forEach(item => {
+
+                const card = document.createElement("article");
+
+                card.style.padding = "16px";
+                card.style.marginBottom = "12px";
+                card.style.border = "1px solid #e5e7eb";
+                card.style.borderRadius = "10px";
+
+                card.appendChild(
+                    createTextElement(
+                        "h4",
+                        item.title || "Assignment Review"
+                    )
+                );
+
+                const hasScore =
+                    item.estimated_score !== null &&
+                    item.estimated_score !== undefined &&
+                    item.maximum_marks !== null &&
+                    item.maximum_marks !== undefined &&
+                    Number(item.maximum_marks) > 0;
+
+                if (
+                    hasScore &&
+                    item.score_type === "AI Estimated"
+                ) {
+
+                    card.appendChild(
+                        createTextElement(
+                            "p",
+                            `AI Estimated Score: ${item.estimated_score}/${item.maximum_marks}`
+                        )
+                    );
+
+                } else {
+
+                    card.appendChild(
+                        createTextElement(
+                            "p",
+                            "No numerical score was recorded for this submission."
+                        )
+                    );
+
+                }
+
+                card.appendChild(
+                    createTextElement(
+                        "p",
+                        "Feedback type: AI-generated feedback"
+                    )
+                );
+
+                const feedbackButton =
+                    document.createElement("button");
+
+                feedbackButton.type = "button";
+                feedbackButton.textContent = "View AI Feedback";
+
+                feedbackButton.addEventListener("click", () => {
+
+                    addChatMessage(
+                        "Mwalimu AI — Previous Assessment",
+                        item.ai_feedback ||
+                        "No AI feedback is available for this submission."
+                    );
+
+                    document.getElementById("ai-assistant")
+                        .scrollIntoView({
+                            behavior: "smooth"
+                        });
+
+                });
+
+                card.appendChild(feedbackButton);
+
+                resultsContainer.appendChild(card);
+
+            });
+
+        }
 
     } catch (error) {
 
-        console.error("Submission history error:", error);
+        console.error("Student submission loading error:", error);
 
-        myWorkHistory.textContent =
-            "Unable to load your previous submissions.";
+        assessmentsContainer.textContent =
+            "Unable to load your submitted assignments.";
+
+        resultsContainer.textContent =
+            "Unable to load your assessment feedback.";
 
     }
 

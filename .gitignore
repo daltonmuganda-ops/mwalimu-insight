@@ -13,3 +13,8 @@ data/student_activity.json
 *.sqlite3
 backend/.env
 backend/.env.*
+data/administrators*.json
+
+data/learners.json
+
+server-backup.js

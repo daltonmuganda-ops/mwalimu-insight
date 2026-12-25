@@ -140,6 +140,16 @@
     </div>
 
     <script>
+        document.documentElement.style.visibility = "hidden";
+
+if (
+    sessionStorage.getItem("mwalimu_admin_landing_pass") !== "yes"
+) {
+    window.location.replace("index.html");
+} else {
+    sessionStorage.removeItem("mwalimu_admin_landing_pass");
+    document.documentElement.style.visibility = "visible";
+}
         const form = document.getElementById("login-form");
         const message = document.getElementById("login-message");
         const button = document.getElementById("login-button");
@@ -156,7 +166,7 @@
                 );
 
                 if (response.ok) {
-                    window.location.href = "admin.html";
+                    window.location.href = "admin-workspace.html";
                 }
             } catch (error) {
                 console.error("Admin session check failed:", error);
@@ -204,7 +214,7 @@
                 message.style.color = "green";
 
                 setTimeout(() => {
-                    window.location.href = "admin.html";
+                    window.location.href = "admin-workspace.html";
                 }, 1000);
 
             } catch (error) {

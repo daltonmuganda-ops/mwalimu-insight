@@ -191,6 +191,12 @@ function getLearners() {
 
     return JSON.parse(fs.readFileSync(learnersFile, "utf8"));
 }
+function saveLearners(learners) {
+    fs.writeFileSync(
+        learnersFile,
+        JSON.stringify(learners, null, 2)
+    );
+}
 
 // ============================================
 // GEMINI AI CONFIGURATION
@@ -472,6 +478,25 @@ app.get(
             const submissions = getSubmissions();
             const activities = getStudentActivity();
             const learners = getLearners();
+            const dashboardLearners = students.map(student => {
+    const profile = learners.find(item =>
+        String(item.admission_number || "").toLowerCase() ===
+        String(student.admission_number || "").toLowerCase()
+    ) || {};
+
+    return {
+        admission_number: student.admission_number,
+        name: student.name || profile.name || "Unnamed learner",
+        grade: profile.grade || "Not set",
+        pathway: profile.pathway || "Not set",
+        learning_area: profile.learning_area || "Not set",
+        average_score: profile.average_score ?? null,
+        progress: profile.progress || "Not assessed",
+        strength: profile.strength || "Not assessed yet",
+        learning_gap: profile.learning_gap || "Not assessed yet",
+        recommended_revision: profile.recommended_revision || "Not available"
+    };
+});
 
             const aiQuestions = activities.filter(
                 item => item.event_type === "ai_question"
@@ -512,17 +537,35 @@ app.get(
                 }));
 
             return res.json({
-                statistics: {
-                    total_students: students.length,
-                    total_submissions: submissions.length,
-                    total_ai_questions: aiQuestions,
-                    total_work_submissions: workSubmissions,
-                    total_activity_records: activities.length,
-                    total_learner_profiles: learners.length
-                },
-                recent_submissions: recentSubmissions,
-                recent_activity: recentActivity
-            });
+    statistics: {
+        total_students: students.length,
+        total_submissions: submissions.length,
+        total_ai_questions: aiQuestions,
+        total_work_submissions: workSubmissions,
+        total_activity_records: activities.length,
+        total_learner_profiles: learners.length,
+
+        total_pathways: [
+            ...new Set(
+                dashboardLearners
+                    .map(item => item.pathway)
+                    .filter(value => value && value !== "Not set")
+            )
+        ].length,
+
+        total_learning_areas: [
+            ...new Set(
+                dashboardLearners
+                    .map(item => item.learning_area)
+                    .filter(value => value && value !== "Not set")
+            )
+        ].length
+    },
+
+    learners: dashboardLearners,
+    recent_submissions: recentSubmissions,
+    recent_activity: recentActivity
+});
 
         } catch (error) {
             console.error("Admin dashboard error:", error);
@@ -534,35 +577,209 @@ app.get(
     }
 );
 
+
 // ============================================
-// STUDENT LOGIN
+// AUTOMATIC STUDENT REGISTRATION
+// ============================================
+
+app.post("/api/register", async (req, res) => {
+    try {
+        const name = String(req.body.name || "").trim();
+        const grade = String(req.body.grade || "").trim();
+        const pathway = String(req.body.pathway || "").trim();
+        const learningArea = String(req.body.learning_area || "").trim();
+        const password = String(req.body.password || "");
+
+        // Validate registration details.
+        if (!name || !grade || !pathway || !learningArea || !password) {
+            return res.status(400).json({
+                message: "Please complete all registration fields."
+            });
+        }
+
+        if (name.length < 2 || name.length > 100) {
+            return res.status(400).json({
+                message: "Enter a valid full name."
+            });
+        }
+
+        if (password.length < 8 || password.length > 128) {
+            return res.status(400).json({
+                message: "Password must contain 8 to 128 characters."
+            });
+        }
+
+        const allowedGrades = [
+            "Grade 10",
+            "Grade 11",
+            "Grade 12"
+        ];
+
+        const allowedPathways = [
+            "STEM",
+            "Social Sciences",
+            "Arts & Sports Science"
+        ];
+
+        if (!allowedGrades.includes(grade)) {
+            return res.status(400).json({
+                message: "Please select a valid grade."
+            });
+        }
+
+        if (!allowedPathways.includes(pathway)) {
+            return res.status(400).json({
+                message: "Please select a valid CBC pathway."
+            });
+        }
+
+        if (learningArea.length > 100) {
+            return res.status(400).json({
+                message: "Learning area name is too long."
+            });
+        }
+
+        const students = getStudents();
+        const learners = getLearners();
+
+        // Generate a unique admission number.
+        const existingNumbers = new Set([
+            ...students.map(item => item.admission_number),
+            ...learners.map(item => item.admission_number)
+        ]);
+
+        const numberValues = [...existingNumbers]
+            .map(value => {
+                const match = String(value).match(/^MI(\d+)$/i);
+                return match ? Number(match[1]) : 0;
+            });
+
+        let nextNumber = Math.max(0, ...numberValues) + 1;
+        let admissionNumber;
+
+        do {
+            admissionNumber = `MI${String(nextNumber).padStart(3, "0")}`;
+            nextNumber++;
+        } while (existingNumbers.has(admissionNumber));
+
+        // Generate a unique username from the student's name.
+        const baseUsername = name
+            .normalize("NFKD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, ".")
+            .replace(/^\.|\.$/g, "") || "student";
+
+        const existingUsernames = new Set(
+            students.map(item => String(item.username || "").toLowerCase())
+        );
+
+        let username = baseUsername;
+        let suffix = 2;
+
+        while (existingUsernames.has(username.toLowerCase())) {
+            username = `${baseUsername}${suffix}`;
+            suffix++;
+        }
+
+        // Securely hash the password.
+        const passwordHash = await bcrypt.hash(password, 12);
+
+        // Create the student account.
+        const newStudent = {
+            admission_number: admissionNumber,
+            username,
+            name,
+            password_hash: passwordHash,
+            role: "student",
+            created_at: new Date().toISOString()
+        };
+
+        // Create the student's learning profile.
+        const newLearner = {
+            id: admissionNumber,
+            admission_number: admissionNumber,
+            name,
+            grade,
+            pathway,
+            learning_area: learningArea,
+            average_score: null,
+            progress: "Not assessed",
+            strength: "Not assessed yet",
+            learning_gap: "Not assessed yet",
+            recommended_revision:
+                "Personalised revision recommendations will appear after learning activity and assessment."
+        };
+
+        saveStudents([...students, newStudent]);
+
+        fs.writeFileSync(
+            learnersFile,
+            JSON.stringify([...learners, newLearner], null, 2)
+        );
+
+        // Record the new registration for the administrator.
+        try {
+            recordStudentActivity({
+                event_type: "student_registered",
+                admission_number: admissionNumber,
+                student_name: name
+            });
+        } catch (activityError) {
+            console.error("Registration activity error:", activityError);
+        }
+
+        return res.status(201).json({
+            message: "Registration successful! Your student account is ready.",
+            student: {
+                admission_number: admissionNumber,
+                username,
+                name,
+                grade,
+                pathway,
+                learning_area: learningArea
+            }
+        });
+
+    } catch (error) {
+        console.error("STUDENT REGISTRATION ERROR:", error);
+
+        return res.status(500).json({
+            message: "Registration failed. Please try again."
+        });
+    }
+});
+
+// ============================================
+// STUDENT LOGIN — ADMISSION NUMBER OR USERNAME
 // ============================================
 
 app.post("/api/login", async (req, res) => {
     try {
-        const { admission_number, password } = req.body;
+        const loginIdentifier = String(
+            req.body.admission_number || req.body.username || ""
+        ).trim();
 
-        if (!admission_number || !password) {
+        const password = String(req.body.password || "");
+
+        if (!loginIdentifier || !password) {
             return res.status(400).json({
-                message: "Admission number and password are required."
+                message: "Username or admission number and password are required."
             });
         }
 
-        const student = getStudents().find(
-            item =>
-                item.admission_number.toLowerCase() ===
-                admission_number.trim().toLowerCase()
+        const student = getStudents().find(item =>
+            String(item.admission_number || "").toLowerCase() === loginIdentifier.toLowerCase() ||
+            String(item.username || "").toLowerCase() === loginIdentifier.toLowerCase()
         );
 
         if (
             !student ||
-            !(await bcrypt.compare(
-                password,
-                student.password_hash
-            ))
+            !student.password_hash ||
+            !(await bcrypt.compare(password, student.password_hash))
         ) {
             return res.status(401).json({
-                message: "Invalid admission number or password."
+                message: "Invalid username, admission number or password."
             });
         }
 
@@ -586,18 +803,20 @@ app.post("/api/login", async (req, res) => {
             message: "Login successful.",
             student: {
                 admission_number: student.admission_number,
+                username: student.username || "",
                 name: student.name
             }
         });
 
     } catch (error) {
-        console.error("Login error:", error);
+        console.error("Student login error:", error);
 
         return res.status(500).json({
             message: "Login failed."
         });
     }
 });
+
 
 // ============================================
 // CURRENT STUDENT
@@ -631,19 +850,30 @@ app.get("/api/my-learning", authenticateStudent, (req, res) => {
         }
 
         return res.json({
-            learner: {
-                admission_number: learner.admission_number,
-                name: learner.name,
-                grade: learner.grade,
-                pathway: learner.pathway,
-                learning_area: learner.learning_area,
-                average_score: learner.average_score,
-                progress: learner.progress,
-                strength: learner.strength,
-                learning_gap: learner.learning_gap,
-                recommended_revision: learner.recommended_revision
-            }
-        });
+    learner: {
+        admission_number: learner.admission_number,
+        name: learner.name,
+        grade: learner.grade,
+        pathway: learner.pathway,
+        learning_area: learner.learning_area,
+
+        average_score: learner.average_score,
+        progress: learner.progress,
+
+        strength: learner.strength,
+        strengths: learner.strengths || [],
+
+        learning_gap: learner.learning_gap,
+        learning_gaps: learner.learning_gaps || [],
+
+        recommended_revision: learner.recommended_revision,
+        revision_activities: learner.revision_activities || [],
+
+        performance_level: learner.performance_level || "Not assessed",
+        assessment_count: learner.assessment_count || 0,
+        last_assessed_at: learner.last_assessed_at || null
+    }
+});
 
     } catch (error) {
         console.error("Learning information error:", error);
@@ -984,51 +1214,190 @@ Senior School student.
                 ? "document"
                 : "image";
 
-            const aiResponse = await ai.interactions.create({
-                model: "gemini-helium",
-                input: [
-                    {
-                        type: "text",
-                        text: assessmentPrompt
-                    },
-                    {
-                        type: fileType,
-                        data: fileBase64,
-                        mime_type: req.file.mimetype
+            
+const aiResponse = await ai.interactions.create({
+    model: "gemini-helium",
+    input: [
+        {
+            type: "text",
+            text: assessmentPrompt
+        },
+        {
+            type: fileType,
+            data: fileBase64,
+            mime_type: req.file.mimetype
+        }
+    ],
+    response_format: {
+        type: "text",
+        mime_type: "application/json",
+        schema: {
+            type: "object",
+            properties: {
+                overall_assessment: {
+                    type: "string"
+                },
+                score_available: {
+                    type: "boolean"
+                },
+                marks_awarded: {
+                    type: "number"
+                },
+                maximum_marks: {
+                    type: "number"
+                },
+                performance_level: {
+                    type: "string",
+                    enum: [
+                        "Exceeding Expectations",
+                        "Meeting Expectations",
+                        "Approaching Expectations",
+                        "Below Expectations",
+                        "Not Assessable"
+                    ]
+                },
+                strengths: {
+                    type: "array",
+                    items: { type: "string" }
+                },
+                mistakes_and_corrections: {
+                    type: "array",
+                    items: { type: "string" }
+                },
+                learning_gaps: {
+                    type: "array",
+                    items: {
+                        type: "object",
+                        properties: {
+                            topic: { type: "string" },
+                            evidence: { type: "string" },
+                            recommendation: { type: "string" }
+                        },
+                        required: [
+                            "topic",
+                            "evidence",
+                            "recommendation"
+                        ]
                     }
-                ]
-            });
+                },
+                revision_activities: {
+                    type: "array",
+                    items: { type: "string" }
+                },
+                next_practice_question: {
+                    type: "string"
+                },
+                requires_human_review: {
+                    type: "boolean"
+                },
+                review_reason: {
+                    type: "string"
+                }
+            },
+            required: [
+                "overall_assessment",
+                "score_available",
+                "marks_awarded",
+                "maximum_marks",
+                "performance_level",
+                "strengths",
+                "mistakes_and_corrections",
+                "learning_gaps",
+                "revision_activities",
+                "next_practice_question",
+                "requires_human_review",
+                "review_reason"
+            ]
+        }
+    }
+});
 
-            const feedback = String(
-    aiResponse.output_text || ""
-).trim();
 
-if (!feedback) {
+
+let assessment;
+
+try {
+    assessment = JSON.parse(
+        String(aiResponse.output_text || "").trim()
+    );
+} catch (error) {
     throw new Error(
-        "Mwalimu AI could not generate assessment feedback."
+        "AI returned an invalid assessment format. Please try again."
     );
 }
 
-// Extract an estimated score where the AI provides one.
+if (
+    !assessment ||
+    typeof assessment.overall_assessment !== "string" ||
+    !Array.isArray(assessment.strengths) ||
+    !Array.isArray(assessment.mistakes_and_corrections) ||
+    !Array.isArray(assessment.learning_gaps) ||
+    !Array.isArray(assessment.revision_activities) ||
+    typeof assessment.score_available !== "boolean" ||
+    typeof assessment.requires_human_review !== "boolean"
+) {
+    throw new Error("AI returned incomplete assessment data.");
+}
+
+// Accept marks only when the AI explicitly confirms
+// that a reliable score is available.
 let estimatedScore = null;
 let maximumMarks = null;
 
-const scoreMatch = feedback.match(
-    /(?:estimated score|score)\s*[:\-]?\s*(\d+(?:\.\d+)?)\s*(?:\/\s*|out of\s*)(\d+(?:\.\d+)?)/i
-);
-if (scoreMatch) {
-    estimatedScore = Number(scoreMatch[1]);
-    maximumMarks = Number(scoreMatch[2]);
+if (assessment.score_available === true) {
+    const awarded = Number(assessment.marks_awarded);
+    const maximum = Number(assessment.maximum_marks);
 
     if (
-        maximumMarks <= 0 ||
-        estimatedScore < 0 ||
-        estimatedScore > maximumMarks
+        Number.isFinite(awarded) &&
+        Number.isFinite(maximum) &&
+        maximum > 0 &&
+        awarded >= 0 &&
+        awarded <= maximum
     ) {
-        estimatedScore = null;
-        maximumMarks = null;
+        estimatedScore = awarded;
+        maximumMarks = maximum;
     }
 }
+
+// Convert structured assessment data into readable feedback
+// for the existing student portal.
+const feedbackSections = [
+    "ASSIGNMENT REVIEW",
+    assessment.overall_assessment
+];
+
+if (estimatedScore !== null) {
+    feedbackSections.push(
+        `ESTIMATED SCORE: ${estimatedScore}/${maximumMarks}`
+    );
+}
+
+feedbackSections.push(
+    "PERFORMANCE LEVEL",
+    assessment.performance_level || "Not assessed",
+    "WHAT YOU DID WELL",
+    ...assessment.strengths.map(item => `- ${item}`),
+    "MISTAKES AND CORRECTIONS",
+    ...assessment.mistakes_and_corrections.map(item => `- ${item}`),
+    "LEARNING GAPS",
+    ...assessment.learning_gaps.map(
+        gap => `- ${gap.topic}: ${gap.evidence}. Recommendation: ${gap.recommendation}`
+    ),
+    "REVISION ACTIVITIES",
+    ...assessment.revision_activities.map(item => `- ${item}`),
+    "NEXT PRACTICE",
+    assessment.next_practice_question || "No practice question provided."
+);
+
+if (assessment.requires_human_review) {
+    feedbackSections.push(
+        "HUMAN REVIEW REQUIRED",
+        assessment.review_reason || "This assessment requires administrator review."
+    );
+}
+
+const feedback = feedbackSections.join("\n\n");
 
             if (!feedback) {
                 throw new Error(
@@ -1067,11 +1436,124 @@ if (scoreMatch) {
         ? "AI Estimated"
         : "Not Available",
 
-    ai_feedback: feedback
+    ai_feedback: feedback,
+
+    // Save the complete structured AI assessment.
+    assessment_data: assessment,
+    performance_level: assessment.performance_level,
+    requires_human_review: assessment.requires_human_review,
+    review_reason: assessment.review_reason
 };
 
-            submissions.push(submission);
-            saveSubmissions(submissions);
+submissions.push(submission);
+
+// Save the submission.
+saveSubmissions(submissions);
+
+// ============================================
+// UPDATE THE STUDENT'S PERSONAL LEARNING PROFILE
+// ============================================
+
+const learners = getLearners();
+
+let learner = learners.find(item =>
+    String(item.admission_number || "").toLowerCase() ===
+    String(req.student.admission_number).toLowerCase()
+);
+
+// Create a profile if one does not already exist.
+if (!learner) {
+    learner = {
+        id: req.student.admission_number,
+        admission_number: req.student.admission_number,
+        name: req.student.name,
+        grade: "Not set",
+        pathway: "Not set",
+        learning_area: "Not set"
+    };
+
+    learners.push(learner);
+}
+
+// Collect all scored submissions belonging to this student.
+const studentScoredSubmissions = submissions.filter(item =>
+    String(item.admission_number || "").toLowerCase() ===
+        String(req.student.admission_number).toLowerCase() &&
+    item.estimated_score !== null &&
+    item.estimated_score !== undefined &&
+    item.maximum_marks !== null &&
+    item.maximum_marks !== undefined &&
+    Number.isFinite(Number(item.estimated_score)) &&
+    Number.isFinite(Number(item.maximum_marks)) &&
+    Number(item.maximum_marks) > 0
+);
+
+// Calculate the overall weighted average.
+if (studentScoredSubmissions.length > 0) {
+    const totalMarks = studentScoredSubmissions.reduce(
+        (total, item) => total + Number(item.estimated_score),
+        0
+    );
+
+    const totalMaximumMarks = studentScoredSubmissions.reduce(
+        (total, item) => total + Number(item.maximum_marks),
+        0
+    );
+
+    learner.average_score = Number(
+        ((totalMarks / totalMaximumMarks) * 100).toFixed(1)
+    );
+}
+
+// Collect actual strengths from the assessment.
+const previousStrengths = Array.isArray(learner.strengths)
+    ? learner.strengths
+    : [];
+
+learner.strengths = [
+    ...new Set([
+        ...previousStrengths,
+        ...assessment.strengths
+    ])
+].slice(-20);
+
+// Collect actual learning gaps.
+learner.learning_gaps = assessment.learning_gaps
+    .slice(0, 20);
+
+// Collect actual revision activities.
+learner.revision_activities = assessment.revision_activities
+    .slice(0, 10);
+
+// Update the existing student dashboard fields.
+learner.strength = learner.strengths.length > 0
+    ? learner.strengths.join("; ")
+    : "No strengths identified yet.";
+
+learner.learning_gap = learner.learning_gaps.length > 0
+    ? learner.learning_gaps
+        .map(gap => gap.topic)
+        .join("; ")
+    : "No specific learning gaps identified in this assessment.";
+
+learner.recommended_revision = learner.revision_activities.length > 0
+    ? learner.revision_activities.join(" ")
+    : "No revision activities recommended yet.";
+
+learner.performance_level = assessment.performance_level;
+
+learner.progress = estimatedScore !== null
+    ? `Assessment recorded: ${assessment.performance_level} (${learner.average_score}% overall)`
+    : `Assessment recorded: ${assessment.performance_level}. No reliable score available.`;
+
+// Record assessment history.
+learner.assessment_count =
+    (Number(learner.assessment_count) || 0) + 1;
+
+learner.last_assessed_at = submission.submitted_at;
+
+// Save the updated learner profiles.
+saveLearners(learners);
 // Record the student's assignment submission.
 try {
     recordStudentActivity({
@@ -1120,6 +1602,70 @@ try {
                 debug: error.message || "Unknown AI error"
             });
         }
+    }
+);
+
+/* ============================================
+   SECURE WEBSITE PAGE DELIVERY
+============================================ */
+
+// Serve only the public assets folder.
+app.use(
+    "/assets",
+    express.static(path.join(__dirname, "assets"), {
+        dotfiles: "deny",
+        index: false
+    })
+);
+
+// Helper for serving HTML pages without browser caching.
+function sendPage(filename) {
+    return (req, res) => {
+        res.set("Cache-Control", "no-store");
+        return res.sendFile(path.join(__dirname, filename));
+    };
+}
+
+// PUBLIC PAGES
+app.get("/", sendPage("index.html"));
+app.get("/index.html", sendPage("index.html"));
+
+app.get(
+    "/student-login.html",
+    sendPage("student-login.html")
+);
+
+app.get(
+    "/student-register.html",
+    sendPage("student-register.html")
+);
+
+app.get(
+    "/admin-login.html",
+    sendPage("admin-login.html")
+);
+
+// ADMINISTRATOR-ONLY PAGE
+app.get(
+    "/admin-workspace.html",
+    authenticateAdmin,
+    sendPage("admin-workspace.html")
+);
+
+// STUDENT-ONLY PAGE
+app.get(
+    "/student.html",
+    authenticateStudent,
+    sendPage("student.html")
+);
+
+// ADMINISTRATOR-ONLY LEARNER DATA
+app.get(
+    "/data/learners.json",
+    authenticateAdmin,
+    (req, res) => {
+        res.set("Cache-Control", "private, no-store");
+        return res.sendFile(learnersFile);
     }
 );
 

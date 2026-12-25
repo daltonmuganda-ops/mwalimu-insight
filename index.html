@@ -1,528 +1,758 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Mwalimu Insight - CBC Senior School Learning Intelligence Platform">
-    <title>Mwalimu Insight | Learning Intelligence</title>
-    <link rel="stylesheet" href="assets/style.css">
-    <script type="module" src="assets/app.js"></script>
+    <meta name="description" content="Mwalimu Insight - AI-powered CBC Senior School learning platform.">
+    <title>Mwalimu Insight | Learn Smarter</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Inter, Arial, sans-serif;
+        }
+
+        body {
+            background: #f7f8fc;
+            color: #252a40;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            width: min(1160px, 92%);
+            margin: auto;
+        }
+
+        header {
+            background: white;
+            border-bottom: 1px solid #edf0f6;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .navbar {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #5145e5;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            background: #5145e5;
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            font-weight: bold;
+        }
+
+        .brand h2 {
+            font-size: 21px;
+            line-height: 1.2;
+        }
+
+        .brand small {
+            display: block;
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            color: #7b8194;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: #535a70;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: #5145e5;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 11px 19px;
+            border-radius: 9px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: .2s;
+            cursor: pointer;
+        }
+
+        .btn-outline {
+            color: #5145e5;
+            border: 1px solid #5145e5;
+            background: white;
+        }
+
+        .btn-primary {
+            background: #5145e5;
+            color: white;
+            border: 1px solid #5145e5;
+        }
+
+        .btn-primary:hover {
+            background: #4035c6;
+        }
+
+        .hero {
+            padding: 85px 0 75px;
+            background:
+                radial-gradient(circle at 90% 10%, #e8e6ff, transparent 35%),
+                linear-gradient(120deg, #f7f8fc, #f0efff);
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            align-items: center;
+            gap: 55px;
+        }
+
+        .eyebrow {
+            color: #5145e5;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 17px;
+        }
+
+        .hero h1 {
+            font-size: clamp(38px, 5vw, 61px);
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 23px;
+        }
+
+        .hero h1 span {
+            color: #5145e5;
+        }
+
+        .hero-description {
+            max-width: 590px;
+            font-size: 17px;
+            color: #697087;
+            margin-bottom: 29px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .hero-panel {
+            background: white;
+            padding: 27px;
+            border-radius: 20px;
+            box-shadow: 0 18px 55px rgba(39, 35, 100, .09);
+        }
+
+        .hero-panel h3 {
+            margin-bottom: 8px;
+            font-size: 20px;
+        }
+
+        .hero-panel > p {
+            color: #737b91;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .learning-item {
+            display: flex;
+            gap: 13px;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #edf0f6;
+        }
+
+        .learning-item:last-child {
+            border-bottom: 0;
+        }
+
+        .learning-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            display: grid;
+            place-items: center;
+            background: #efedff;
+            color: #5145e5;
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .learning-item strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .learning-item small {
+            color: #81879a;
+            font-size: 12px;
+        }
+
+        .section {
+            padding: 75px 0;
+        }
+
+        .section-heading {
+            text-align: center;
+            max-width: 650px;
+            margin: 0 auto 40px;
+        }
+
+        .section-heading h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .section-heading p {
+            color: #737b91;
+        }
+
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .portal-card {
+            padding: 28px;
+            background: white;
+            border: 1px solid #e9ebf3;
+            border-radius: 15px;
+            box-shadow: 0 7px 25px rgba(20, 25, 60, .035);
+        }
+
+        .portal-card .card-icon {
+            height: 48px;
+            width: 48px;
+            background: #eeedff;
+            color: #5145e5;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            margin-bottom: 19px;
+        }
+
+        .portal-card h3 {
+            margin-bottom: 10px;
+        }
+
+        .portal-card p {
+            color: #737b91;
+            font-size: 14px;
+            min-height: 67px;
+            margin-bottom: 20px;
+        }
+
+        .text-link {
+            color: #5145e5;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .features {
+            background: white;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        .feature {
+            padding: 22px;
+            border-radius: 13px;
+            background: #f8f8fd;
+        }
+
+        .feature h3 {
+            margin: 10px 0;
+            font-size: 17px;
+        }
+
+        .feature p {
+            color: #737b91;
+            font-size: 14px;
+        }
+
+        .feature-icon {
+            color: #5145e5;
+            font-size: 25px;
+        }
+
+        .pathway-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .pathway-card {
+            background: white;
+            padding: 24px;
+            border-radius: 13px;
+            border: 1px solid #e9ebf3;
+        }
+
+        .pathway-card h3 {
+            margin-bottom: 9px;
+        }
+
+        .pathway-card p {
+            font-size: 14px;
+            color: #737b91;
+        }
+
+        .cta {
+            background: #29264f;
+            color: white;
+            padding: 58px 25px;
+            text-align: center;
+            border-radius: 20px;
+        }
+
+        .cta h2 {
+            font-size: 31px;
+            margin-bottom: 12px;
+        }
+
+        .cta p {
+            color: #d0cfe0;
+            margin-bottom: 23px;
+        }
+
+        footer {
+            margin-top: 75px;
+            padding: 30px 0;
+            background: #20213a;
+            color: white;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        footer p {
+            color: #b9b9ca;
+            font-size: 13px;
+        }
+
+        footer a {
+            color: #d7d3ff;
+            font-size: 13px;
+        }
+
+        @media (max-width: 850px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .portal-grid,
+            .feature-grid,
+            .pathway-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .navbar {
+                flex-wrap: wrap;
+                padding: 13px 0;
+            }
+
+            .nav-actions {
+                width: 100%;
+            }
+
+            .nav-actions .btn {
+                flex: 1;
+            }
+
+            .hero {
+                padding: 55px 0;
+            }
+
+            .portal-grid,
+            .feature-grid,
+            .pathway-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 52px 0;
+            }
+
+            .hero h1 {
+                letter-spacing: -1px;
+            }
+        }
+    </style>
 </head>
 
 <body>
-<div class="app-layout">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <div class="brand">
+<header>
+    <div class="container navbar">
+
+        <a href="index.html" class="brand">
             <div class="brand-icon">M</div>
             <div>
                 <h2>Mwalimu Insight</h2>
-                <span>LEARNING INTELLIGENCE</span>
+                <small>LEARNING INTELLIGENCE</small>
             </div>
-        </div>
+        </a>
 
-        <nav class="sidebar-nav">
-            <p class="nav-heading">MAIN MENU</p>
-
-            <a href="#dashboard" class="nav-link active">
-                <span>▦</span> Dashboard
-            </a>
-            <a href="#learners" class="nav-link">
-                <span>♙</span> Learners
-            </a>
-            <a href="#performance" class="nav-link">
-                <span>▤</span> Performance
-            </a>
-            <a href="#assessments" class="nav-link">
-                <span>✓</span> Assessments
-            </a>
-            <a href="#learning-gaps" class="nav-link">
-                <span>⌕</span> Learning Gaps
-            </a>
-            <a href="#recommendations" class="nav-link">
-                <span>✧</span> Revision Plans
-            </a>
-
-            <p class="nav-heading">CURRICULUM</p>
-
-            <a href="#grades" class="nav-link">
-                <span>▣</span> Grades 10–12
-            </a>
-            <a href="#pathways" class="nav-link">
-                <span>◇</span> CBC Pathways
-            </a>
-            <a href="#subjects" class="nav-link">
-                <span>▧</span> Learning Areas
-            </a>
-
-            <p class="nav-heading">INTELLIGENCE</p>
-
-            <a href="#ai-assistant" class="nav-link">
-                <span>✧</span> AI Assistant
-            <a href="#reports" class="nav-link">
-    		<span>▥</span> Reports
-	    </a>
-
-	   <a href="student-login.html" class="nav-link">
-              <span>♙</span> Student Portal
-            </a>
+        <nav class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Features</a>
+            <a href="#pathways">CBC Pathways</a>
         </nav>
 
-        <div class="sidebar-footer">
-            <div class="user-avatar">MI</div>
+        <div class="nav-actions">
+            <a href="student-login.html" class="btn btn-outline">
+                Student Login
+            </a>
+            <a href="student-register.html" class="btn btn-primary">
+                Get Started
+            </a>
+        </div>
+
+    </div>
+</header>
+
+<main>
+
+    <section class="hero" id="home">
+        <div class="container hero-grid">
+
             <div>
-                <strong>School Administrator</strong>
-                <span>Demo workspace</span>
+                <p class="eyebrow">CBC SENIOR SCHOOL LEARNING PLATFORM</p>
+
+                <h1>
+                    Learn smarter.<br>
+                    <span>Achieve more.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Welcome to Mwalimu Insight, an AI-powered learning
+                    platform supporting Kenyan Senior School students
+                    through personalised learning, assignment feedback
+                    and intelligent academic support.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="student-register.html" class="btn btn-primary">
+                        Create Student Account
+                    </a>
+
+                    <a href="student-login.html" class="btn btn-outline">
+                        Student Login
+                    </a>
+                </div>
+            </div>
+
+            <div class="hero-panel">
+                <h3>Your learning journey starts here.</h3>
+                <p>Learning support designed for CBC Senior School.</p>
+
+                <div class="learning-item">
+                    <div class="learning-icon">✧</div>
+                    <div>
+                        <strong>Mwalimu AI</strong>
+                        <small>Personalised learning assistance</small>
+                    </div>
+                </div>
+
+                <div class="learning-item">
+                    <div class="learning-icon">✓</div>
+                    <div>
+                        <strong>Assignment Feedback</strong>
+                        <small>Submit work and receive AI feedback</small>
+                    </div>
+                </div>
+
+                <div class="learning-item">
+                    <div class="learning-icon">▤</div>
+                    <div>
+                        <strong>Learning Progress</strong>
+                        <small>Understand your academic progress</small>
+                    </div>
+                </div>
+
+                <div class="learning-item">
+                    <div class="learning-icon">◇</div>
+                    <div>
+                        <strong>CBC Learning Support</strong>
+                        <small>Grades 10, 11 and 12</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section" id="about">
+        <div class="container">
+
+            <div class="section-heading">
+                <p class="eyebrow">ACCESS YOUR WORKSPACE</p>
+                <h2>Welcome to Mwalimu Insight</h2>
+                <p>
+                    Choose the workspace that matches your role.
+                    Students can create accounts automatically, while
+                    administrators use their separate secure login.
+                </p>
+            </div>
+
+            <div class="portal-grid">
+
+                <article class="portal-card">
+                    <div class="card-icon">♙</div>
+                    <h3>Student Registration</h3>
+                    <p>
+                        New to Mwalimu Insight? Create your student account
+                        and receive your admission number and username.
+                    </p>
+                    <a href="student-register.html" class="text-link">
+                        Register as a student →
+                    </a>
+                </article>
+
+                <article class="portal-card">
+                    <div class="card-icon">▣</div>
+                    <h3>Student Login</h3>
+                    <p>
+                        Already registered? Access your personal learning
+                        portal, Mwalimu AI and assignment tools.
+                    </p>
+                    <a href="student-login.html" class="text-link">
+                        Enter student portal →
+                    </a>
+                </article>
+
+                <article class="portal-card">
+                    <div class="card-icon">⚙</div>
+                    <h3>Administrator Login</h3>
+                    <p>
+                        Access learner records, monitor student activity,
+                        review performance and manage learning intelligence.
+                    </p>
+                    <a href="admin-login.html" class="text-link">
+                        Administrator access →
+                    </a>
+                </article>
+
             </div>
         </div>
-    </aside>
+    </section>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
+    <section class="section features" id="features">
+        <div class="container">
 
-        <header class="topbar">
-            <div>
-                <p class="breadcrumb">Workspace / Dashboard</p>
-                <h1>Learning Dashboard</h1>
+            <div class="section-heading">
+                <p class="eyebrow">LEARNING INTELLIGENCE</p>
+                <h2>Everything learners need to grow</h2>
+                <p>
+                    Mwalimu Insight brings learning, feedback and academic
+                    support together in one digital platform.
+                </p>
             </div>
 
-            <div class="topbar-right">
-                <span class="demo-label">DEMO DATA</span>
-                <div class="topbar-avatar">MI</div>
-            </div>
-        </header>
+            <div class="feature-grid">
 
-        <!-- DASHBOARD -->
-        <section id="dashboard" class="welcome-section">
-            <div>
+                <article class="feature">
+                    <div class="feature-icon">✧</div>
+                    <h3>AI Learning Assistant</h3>
+                    <p>
+                        Ask educational questions, understand difficult
+                        concepts and receive guided explanations.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">✓</div>
+                    <h3>Assignment Assessment</h3>
+                    <p>
+                        Upload your work and receive AI-generated feedback
+                        and improvement recommendations.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">▤</div>
+                    <h3>Learning Progress</h3>
+                    <p>
+                        Follow learning progress, discover learning gaps
+                        and identify areas that need more practice.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">◇</div>
+                    <h3>Personalised Revision</h3>
+                    <p>
+                        Get learning recommendations based on your
+                        recorded learning needs.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">▣</div>
+                    <h3>Digital Learning Portal</h3>
+                    <p>
+                        Access your learning information through a
+                        convenient online student workspace.
+                    </p>
+                </article>
+
+                <article class="feature">
+                    <div class="feature-icon">♙</div>
+                    <h3>Administrator Insights</h3>
+                    <p>
+                        Support school monitoring through learner
+                        information, activity and performance reports.
+                    </p>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="pathways">
+        <div class="container">
+
+            <div class="section-heading">
                 <p class="eyebrow">CBC SENIOR SCHOOL</p>
-                <h2>Understand learning. Improve outcomes.</h2>
+                <h2>Supporting the three CBC pathways</h2>
                 <p>
-                    Monitor learner progress, identify learning gaps
-                    and support personalised learning across Grades
-                    10, 11 and 12.
+                    Designed around the learning needs of Senior School
+                    students in Grades 10 to 12.
                 </p>
             </div>
-        </section>
 
-        <!-- DASHBOARD STATISTICS -->
-        <section class="stats-grid">
+            <div class="pathway-grid">
 
-            <article class="stat-card">
-                <span class="stat-label">Total Learners</span>
-                <h2 id="total-learners">--</h2>
-                <span class="stat-description">Across Grades 10–12</span>
-            </article>
-
-            <article class="stat-card">
-                <span class="stat-label">CBC Pathways</span>
-                <h2 id="total-pathways">3</h2>
-                <span class="stat-description">All pathways supported</span>
-            </article>
-
-            <article class="stat-card">
-                <span class="stat-label">Learning Areas</span>
-                <h2 id="total-subjects">--</h2>
-                <span class="stat-description">Based on learner selections</span>
-            </article>
-
-            <article class="stat-card">
-                <span class="stat-label">Assessments</span>
-                <h2 id="total-assessments">--</h2>
-                <span class="stat-description">Recorded assessment evidence</span>
-            </article>
-
-        </section>
-
-        <!-- CURRICULUM OVERVIEW ON DASHBOARD -->
-        <section class="content-grid">
-
-            <article class="panel">
-                <div class="panel-heading">
-                    <div>
-                        <h3>CBC Senior School Pathways</h3>
-                        <p>Overview of the three curriculum pathways.</p>
-                    </div>
-                </div>
-
-                <div class="pathway-list">
-
-                    <div class="pathway-item">
-                        <div class="pathway-icon stem">ST</div>
-                        <div>
-                            <h4>STEM</h4>
-                            <p>Science, Technology, Engineering and Mathematics</p>
-                        </div>
-                    </div>
-
-                    <div class="pathway-item">
-                        <div class="pathway-icon social">SS</div>
-                        <div>
-                            <h4>Social Sciences</h4>
-                            <p>Humanities, languages and related learning areas</p>
-                        </div>
-                    </div>
-
-                    <div class="pathway-item">
-                        <div class="pathway-icon arts">AS</div>
-                        <div>
-                            <h4>Arts &amp; Sports Science</h4>
-                            <p>Creative, performing arts and sports learning areas</p>
-                        </div>
-                    </div>
-
-                </div>
-            </article>
-
-            <article class="panel">
-                <div class="panel-heading">
-                    <div>
-                        <h3>Senior School Grades</h3>
-                        <p>Quick learner distribution overview.</p>
-                    </div>
-                </div>
-
-                <div id="dashboard-grade-overview" class="grade-list">
-                    <p class="empty-state">Grade summary appears here.</p>
-                </div>
-            </article>
-
-        </section>
-
-        <!-- LEARNER RECORDS -->
-        <section class="panel section-panel" id="learners">
-
-            <div class="panel-heading">
-                <div>
-                    <h3>Learner Overview</h3>
-                    <p>Explore learners and their CBC learning profiles.</p>
-                </div>
-            </div>
-
-            <div class="filter-controls">
-                <input type="search" id="learner-search"
-                    placeholder="Search learners...">
-
-                <select id="grade-filter">
-                    <option value="all">All Grades</option>
-                    <option value="Grade 10">Grade 10</option>
-                    <option value="Grade 11">Grade 11</option>
-                    <option value="Grade 12">Grade 12</option>
-                </select>
-
-                <select id="pathway-filter">
-                    <option value="all">All Pathways</option>
-                    <option value="STEM">STEM</option>
-                    <option value="Social Sciences">Social Sciences</option>
-                    <option value="Arts &amp; Sports Science">Arts &amp; Sports Science</option>
-                </select>
-            </div>
-
-            <div class="table-wrapper">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Admission No.</th>
-                            <th>Learner</th>
-                            <th>Grade</th>
-                            <th>Pathway</th>
-                            <th>Learning Area</th>
-                            <th>Profile</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="learner-table-body">
-                        <tr>
-                            <td colspan="6" class="empty-state">
-                                Loading learner records...
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- GRADES 10–12 -->
-        <section class="panel section-panel" id="grades">
-            <div class="panel-heading">
-                <div>
-                    <h3>Senior School Grades</h3>
-                    <p>Learner distribution across Grades 10, 11 and 12.</p>
-                </div>
-            </div>
-
-            <div id="grade-overview" class="grade-list">
-                <p class="empty-state">Loading grade information...</p>
-            </div>
-        </section>
-
-        <!-- CBC PATHWAYS -->
-        <section class="panel section-panel" id="pathways">
-            <div class="panel-heading">
-                <div>
-                    <h3>CBC Senior School Pathways</h3>
-                    <p>Explore the three pathways and their learner distribution.</p>
-                </div>
-            </div>
-
-            <div id="pathway-overview" class="pathway-list">
-                <p class="empty-state">Loading pathway information...</p>
-            </div>
-        </section>
-
-        <!-- LEARNING AREAS -->
-        <section class="panel section-panel" id="subjects">
-            <div class="panel-heading">
-                <div>
-                    <h3>CBC Learning Areas</h3>
-                    <p>Learning areas represented in the learner records.</p>
-                </div>
-            </div>
-
-            <div id="learning-area-overview" class="grade-list">
-                <p class="empty-state">Loading learning areas...</p>
-            </div>
-        </section>
-
-        <!-- PERFORMANCE AND LEARNING GAPS -->
-        <section class="content-grid section-panel">
-
-            <article class="panel" id="performance">
-                <div class="panel-heading">
-                    <div>
-                        <h3>Learning Performance</h3>
-                        <p>Assessment progress and achievement evidence.</p>
-                    </div>
-                </div>
-
-                <div id="performance-overview">
-                    <p class="empty-state">
-                        Performance information will appear here.
+                <article class="pathway-card">
+                    <h3>STEM</h3>
+                    <p>
+                        Science, Technology, Engineering and Mathematics.
                     </p>
-                </div>
-            </article>
+                </article>
 
-            <article class="panel" id="learning-gaps">
-                <div class="panel-heading">
-                    <div>
-                        <h3>Learning Gaps</h3>
-                        <p>Areas that may require additional support.</p>
-                    </div>
-                </div>
-
-                <div id="learning-gaps-overview">
-                    <p class="empty-state">
-                        Learning gap analysis will appear here.
+                <article class="pathway-card">
+                    <h3>Social Sciences</h3>
+                    <p>
+                        Humanities, languages and related learning areas.
                     </p>
-                </div>
-            </article>
+                </article>
 
-        </section>
+                <article class="pathway-card">
+                    <h3>Arts &amp; Sports Science</h3>
+                    <p>
+                        Creative, performing arts and sports learning areas.
+                    </p>
+                </article>
 
-        <!-- ASSESSMENTS -->
-        <section class="panel section-panel" id="assessments">
-            <div class="panel-heading">
-                <div>
-                    <h3>Assessment Evidence</h3>
-                    <p>Monitor learner progress against learning outcomes.</p>
-                </div>
             </div>
+        </div>
+    </section>
 
-            <div id="assessment-overview">
-                <p class="empty-state">
-                    Assessment records will appear here.
-                </p>
-            </div>
-        </section>
-
-        <!-- REVISION RECOMMENDATIONS -->
-        <section class="panel section-panel" id="recommendations">
-            <div class="panel-heading">
-                <div>
-                    <h3>Revision Recommendations</h3>
-                    <p>Suggested learning support based on available evidence.</p>
-                </div>
-            </div>
-
-            <div id="revision-overview">
-                <p class="empty-state">
-                    Revision recommendations will appear here.
-                </p>
-            </div>
-        </section>
-
-        <!-- AI ASSISTANT -->
-        
-<section class="panel section-panel" id="ai-assistant">
-    <div class="panel-heading">
-        <div>
-            <h3>Mwalimu AI Assistant</h3>
+    <section class="container">
+        <div class="cta">
+            <h2>Start your learning journey today.</h2>
             <p>
-                Your learning intelligence assistant for learner progress,
-                learning gaps and personalized revision.
+                Create your student account and explore a smarter
+                way to learn with Mwalimu Insight.
             </p>
+            <a href="student-register.html" class="btn btn-primary">
+                Register Now
+            </a>
         </div>
-    </div>
+    </section>
 
-    <div class="assistant-chat">
-        <div class="assistant-chat-header">
-            <div class="assistant-icon">✧</div>
-            <div>
-                <h3>Mwalimu Assistant</h3>
-                <span class="assistant-status">Learning assistant</span>
-            </div>
-        </div>
+</main>
 
-        <div id="assistant-messages" class="assistant-messages">
-            <div class="assistant-message">
-                <strong>Mwalimu AI</strong>
-                <p>
-                    Hello! I can help you understand learner performance,
-                    identify learning gaps and suggest revision activities.
-                    What would you like to know?
-                </p>
-            </div>
-        </div>
-
-        <form id="assistant-form" class="assistant-input-area">
-            <input
-                type="text"
-                id="assistant-input"
-                placeholder="Ask about learner performance..."
-                autocomplete="off"
-                required
-            >
-
-            <button type="submit" id="assistant-send">
-                Send
-            </button>
-        </form>
-
-        <p class="assistant-note">
-            Demonstration assistant — AI connection is the next step.
-        </p>
-    </div>
-</section>
-
-
-        <!-- LEARNER PROFILE MODAL -->
-        <div id="learner-modal" class="modal-overlay" hidden>
-            <div class="learner-modal">
-
-                <div class="modal-header">
-                    <div>
-                        <p class="eyebrow">LEARNER INFORMATION</p>
-                        <h2 id="profile-name">Learner Profile</h2>
-                        <p id="profile-admission"></p>
-                    </div>
-
-                    <button type="button" id="close-profile"
-                        class="modal-close"
-                        aria-label="Close learner profile">&times;</button>
-                </div>
-
-                <div class="profile-details">
-                    <div class="profile-detail">
-                        <span>Grade</span>
-                        <strong id="profile-grade">-</strong>
-                    </div>
-
-                    <div class="profile-detail">
-                        <span>Pathway</span>
-                        <strong id="profile-pathway">-</strong>
-                    </div>
-
-                    <div class="profile-detail">
-                        <span>Learning Area</span>
-                        <strong id="profile-learning-area">-</strong>
-                    </div>
-
-                    <div class="profile-detail">
-                        <span>Demonstration Score</span>
-                        <strong id="profile-score">-</strong>
-                    </div>
-
-                    <div class="profile-detail">
-                        <span>Progress</span>
-                        <strong id="profile-progress">-</strong>
-                    </div>
-
-                    <div class="profile-detail">
-                        <span>Strength</span>
-                        <strong id="profile-strength">-</strong>
-                    </div>
-                </div>
-
-                <div class="profile-section">
-                    <h3>Identified Learning Gap</h3>
-                    <p id="profile-gap"></p>
-                </div>
-
-                <div class="profile-section">
-                    <h3>Suggested Revision</h3>
-                    <p id="profile-revision"></p>
-                </div>
-
-                <p class="profile-disclaimer">
-                    Demonstration profile using fictional learner information.
-                </p>
-
-            </div>
-        </div>
-
-        <!-- FOOTER -->
-        <!-- REPORTS -->
-<section class="panel section-panel" id="reports">
-    <div class="panel-heading">
+<footer>
+    <div class="container footer-content">
         <div>
-            <h3>Learner Performance Reports</h3>
-            <p>Overview of CBC Senior School learner performance.</p>
+            <strong>Mwalimu Insight</strong>
+            <p>Learning Intelligence for CBC Senior School.</p>
         </div>
+
+        <div>
+            <a href="student-register.html">Register</a>
+            &nbsp; | &nbsp;
+            <a href="student-login.html">Student Login</a>
+            &nbsp; | &nbsp;
+            <a href="admin-login.html">Administrator</a>
+        </div>
+
+        <p>© 2026 Mwalimu Insight. All rights reserved.</p>
     </div>
+</footer>
 
-    <div class="stats-grid">
-        <article class="stat-card">
-            <span>Total Learners</span>
-            <h2 id="report-total-learners">0</h2>
-        </article>
+<script>
+document.querySelectorAll(
+    'a[href="student-login.html"], a[href="student-register.html"]'
+).forEach(link => {
+    link.addEventListener("click", () => {
+        sessionStorage.setItem("mwalimu_landing_pass", "yes");
+    });
+});
 
-        <article class="stat-card">
-            <span>Learning Pathways</span>
-            <h2 id="report-total-pathways">0</h2>
-        </article>
-
-        <article class="stat-card">
-            <span>Learning Areas</span>
-            <h2 id="report-total-subjects">0</h2>
-        </article>
-
-        <article class="stat-card">
-            <span>Assessments</span>
-            <h2 id="report-total-assessments">0</h2>
-        </article>
-    </div>
-
-    <div class="panel">
-        <h3>Reporting scope</h3>
-        <p>
-            Reports cover Grades 10–12, STEM, Social Sciences,
-            and Arts &amp; Sports Science.
-        </p>
-        <p>
-            These figures use the available demonstration learner records.
-            Assessment reports will become available when assessment data is added.
-        </p>
-    </div>
-</section>
-
-<!-- FOOTER -->
-<footer class="footer">
-        </footer>
-
-    </main>
-</div>
+document.querySelectorAll(
+    'a[href="admin-login.html"]'
+).forEach(link => {
+    link.addEventListener("click", () => {
+        sessionStorage.setItem("mwalimu_admin_landing_pass", "yes");
+    });
+});
+</script>
 </body>
 </html>
-```
