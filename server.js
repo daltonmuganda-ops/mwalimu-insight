@@ -8,13 +8,21 @@ const fs = require("fs");
 const path = require("path");
 const multer = require("multer");
 require("dotenv").config();
+// ============================================
+// APPLICATION STORAGE DIRECTORIES
+// ============================================
 
+const dataDir = path.join(__dirname, "data");
+const uploadsDirectory = path.join(__dirname, "uploads");
+
+fs.mkdirSync(dataDir, { recursive: true });
+fs.mkdirSync(uploadsDirectory, { recursive: true });
 // ============================================
 // SERVER CONFIGURATION
 // ============================================
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 const SECRET = process.env.JWT_SECRET;
 
 if (!SECRET) {
@@ -109,11 +117,6 @@ function recordStudentActivity(activity) {
 // STUDENT WORK UPLOAD CONFIGURATION
 // ============================================
 
-const uploadsDirectory = path.join(__dirname, "uploads");
-
-if (!fs.existsSync(uploadsDirectory)) {
-    fs.mkdirSync(uploadsDirectory, { recursive: true });
-}
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
