@@ -838,49 +838,54 @@ app.get("/api/me", authenticateStudent, (req, res) => {
     });
 });
 
+
 // ============================================
 // STUDENT LEARNING INFORMATION
 // ============================================
 
 app.get("/api/my-learning", authenticateStudent, (req, res) => {
     try {
-        const learner = getLearners().find(
-            item =>
-                item.admission_number.toLowerCase() ===
-                req.student.admission_number.toLowerCase()
-        );
+        const admissionNumber = String(
+            req.student.admission_number || ""
+        ).trim().toLowerCase();
 
-        if (!learner) {
-            return res.status(404).json({
-                message: "No learning record found."
-            });
-        }
+        // Always begin with the authenticated student's account.
+        const profile = getLearners().find(item =>
+            String(item.admission_number || item.id || "")
+                .trim()
+                .toLowerCase() === admissionNumber
+        ) || {};
 
+        // Return real registered details even if an AI profile is missing.
         return res.json({
-    learner: {
-        admission_number: learner.admission_number,
-        name: learner.name,
-        grade: learner.grade,
-        pathway: learner.pathway,
-        learning_area: learner.learning_area,
+            learner: {
+                admission_number: req.student.admission_number,
+                name: req.student.name || profile.name || "Student",
 
-        average_score: learner.average_score,
-        progress: learner.progress,
+                grade: profile.grade || "Not assigned",
+                pathway: profile.pathway || "Not assigned",
+                learning_area: profile.learning_area || "No learning area recorded",
 
-        strength: learner.strength,
-        strengths: learner.strengths || [],
+                average_score: profile.average_score ?? null,
+                progress: profile.progress || "Not assessed",
 
-        learning_gap: learner.learning_gap,
-        learning_gaps: learner.learning_gaps || [],
+                strength: profile.strength || "Not assessed yet",
+                strengths: profile.strengths || [],
 
-        recommended_revision: learner.recommended_revision,
-        revision_activities: learner.revision_activities || [],
+                learning_gap: profile.learning_gap || "Not assessed yet",
+                learning_gaps: profile.learning_gaps || [],
 
-        performance_level: learner.performance_level || "Not assessed",
-        assessment_count: learner.assessment_count || 0,
-        last_assessed_at: learner.last_assessed_at || null
-    }
-});
+                recommended_revision:
+                    profile.recommended_revision ||
+                    "Revision recommendations will appear after assessment.",
+
+                revision_activities: profile.revision_activities || [],
+
+                performance_level: profile.performance_level || "Not assessed",
+                assessment_count: profile.assessment_count || 0,
+                last_assessed_at: profile.last_assessed_at || null
+            }
+        });
 
     } catch (error) {
         console.error("Learning information error:", error);
