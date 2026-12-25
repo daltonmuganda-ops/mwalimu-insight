@@ -6,13 +6,11 @@
 ===================================================== */
 
 let learners = [];
+let dashboardStatistics = {};
 
 document.addEventListener("DOMContentLoaded", initializeDashboard);
 
 
-/* =====================================================
-   INITIALISE DASHBOARD
-===================================================== */
 
 async function initializeDashboard() {
 
@@ -20,32 +18,40 @@ async function initializeDashboard() {
 
     try {
 
-        const response = await fetch("./data/learners.json", {
+        const response = await fetch("/api/admin/dashboard", {
+            method: "GET",
+            credentials: "include",
             cache: "no-store"
         });
 
+        if (response.status === 401 || response.status === 403) {
+            window.location.href = "/admin-login.html";
+            return;
+        }
+
         if (!response.ok) {
             throw new Error(
-                `Learner data request failed: HTTP ${response.status}`
+                `Dashboard request failed: HTTP ${response.status}`
             );
         }
 
         const data = await response.json();
 
-        if (!Array.isArray(data)) {
-            throw new Error("Learner data must be a JSON array.");
+        if (!Array.isArray(data.learners)) {
+            throw new Error("The dashboard API did not return a valid learner list.");
         }
 
-        learners = data;
+        learners = data.learners;
+        dashboardStatistics = data.statistics || {};
 
-        console.log("Mwalimu Insight: Learners loaded:", learners.length);
+        console.log("Mwalimu Insight: Real registered learners loaded:", learners.length);
+        console.log("Mwalimu Insight: Dashboard statistics:", dashboardStatistics);
 
-        // Render each dashboard section independently.
         safeRender("Statistics", updateStatistics);
         safeRender("Reports", displayReports);
         safeRender("Grades", displayGrades);
-	safeRender("Pathways", displayPathways);
-	safeRender("Learning areas", displayLearningAreas);
+        safeRender("Pathways", displayPathways);
+        safeRender("Learning areas", displayLearningAreas);
         safeRender("Learners", () => displayLearners(learners));
         safeRender("Performance", displayPerformance);
         safeRender("Learning gaps", displayLearningGaps);
@@ -66,33 +72,27 @@ async function initializeDashboard() {
             table.innerHTML = `
                 <tr>
                     <td colspan="6" class="empty-state">
-                        Unable to load learner records.
+                        Unable to load registered learners.
                         ${escapeHTML(error.message)}
                     </td>
                 </tr>
             `;
         }
 
-        const gradeContainer = document.getElementById("grade-overview");
+        const containers = [
+            "grade-overview",
+            "pathway-overview",
+            "learning-area-overview"
+        ];
 
-        if (gradeContainer) {
-            gradeContainer.innerHTML =
-                `<p class="empty-state">Unable to load grade information.</p>`;
-        }
+        containers.forEach(id => {
+            const element = document.getElementById(id);
 
-        const pathwayContainer = document.getElementById("pathway-overview");
-
-        if (pathwayContainer) {
-            pathwayContainer.innerHTML =
-                `<p class="empty-state">Unable to load pathway information.</p>`;
-        }
-
-        const areaContainer = document.getElementById("learning-area-overview");
-
-        if (areaContainer) {
-            areaContainer.innerHTML =
-                `<p class="empty-state">Unable to load learning areas.</p>`;
-        }
+            if (element) {
+                element.innerHTML =
+                    `<p class="empty-state">Unable to load information.</p>`;
+            }
+        });
     }
 }
 
@@ -163,20 +163,16 @@ function getProgressClass(progress) {
    DASHBOARD STATISTICS
 ===================================================== */
 
+
 function updateStatistics() {
 
-    const totalLearners = learners.length;
+    const totalLearners = dashboardStatistics.total_students ?? learners.length;
 
-    const totalPathways = new Set(
-        learners.map(item => item.pathway)
-    ).size;
+    const totalPathways = dashboardStatistics.total_pathways ?? 0;
 
-    const totalSubjects = new Set(
-        learners.map(item => item.learning_area)
-    ).size;
+    const totalSubjects = dashboardStatistics.total_learning_areas ?? 0;
 
-    // No separate assessment records exist yet.
-    const totalAssessments = 0;
+    const totalAssessments = dashboardStatistics.total_submissions ?? 0;
 
     setText("total-learners", totalLearners);
     setText("total-pathways", totalPathways);
@@ -189,6 +185,7 @@ function updateStatistics() {
     setText("report-total-assessments", totalAssessments);
 
 }
+
 
 
 /* =====================================================

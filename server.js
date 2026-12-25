@@ -39,7 +39,11 @@ app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
 
 app.use(cors({
-    origin: "http://127.0.0.1:8084",
+    origin: [
+        "http://127.0.0.1:8084",
+        "http://localhost:8084",
+        "https://mwalimu-insight.onrender.com"
+    ],
     credentials: true
 }));
 
